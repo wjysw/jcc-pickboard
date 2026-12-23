@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b101b"><meta name="description" content="国服金铲铲之战阵容强度榜、逐级站位、转职和解锁攻略。"><link rel="icon" href="./icon.svg"><link rel="manifest" href="./app.webmanifest">
+<title>金铲铲之战 · 阵容速查</title>
+<link rel="stylesheet" href="./guide.css">
+<link rel="stylesheet" href="./mobile.css">
+</head>
+<body>
+<main>
+<header><div class="mast"><div class="brand"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span>金铲铲之战 <span id="dynVersion">国服 19.2</span></div><h1>阵容速查</h1></div><nav><a href="./collab.html">合奏速查</a><button id="guide">数据说明</button></nav></header>
+<section class="power" id="power"><div class="powerHd"><h2>版本强度 <span id="liveTag">S19 · 19.2</span></h2><button id="powerToggle" aria-expanded="false">查看全榜</button></div>
+<div id="shortlist" aria-label="常见阵容推荐"></div>
+<div class="rankMeta"><span id="countInfo"></span><div><span id="checkInfo"></span> <button id="getLatest">刷新</button></div></div>
+<p id="freshNotice" hidden></p>
+<div id="moreRanks" hidden><p class="micro">榜单按当前样本推荐。点带头像的阵容看打法，首页优先展示出场率原值 ≥ 0.20 的三套。低频阵容和高费成型局的胜率波动较大。</p>
+<div class="rankControl"><button data-rank="score" aria-pressed="true">综合</button><button data-rank="top">前四率</button><button data-rank="win">登顶率</button><button data-rank="avg">均排</button></div>
+<div class="powerRow head"><span>评级</span><span>阵容</span><span>前四</span><span>登顶</span><span>均排</span></div><div id="trendList"></div><p class="micro"><a href="https://www.dataj.cc/comp" rel="noopener" target="_blank">金铲铲大数据</a> · 显示最近通过校验的结果</p></div></section>
+<div class="browseTitle"><h2>按开局选阵容</h2><span id="editionHint">站位与转职 · 19.2</span></div>
+<section id="emStart" aria-label="开局有铲或锅"></section><div class="layout" id="lineups"><aside>
+<div class="form">
+<div class="emPicker"><select id="emPick" aria-label="我有哪种转职"></select><button data-open-em>配方表</button></div><div id="emFilterHelp"></div><div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索阵容、羁绊、棋子、装备或海克斯" placeholder="搜羁绊、棋子、装备或海克斯" autocomplete="off"><button id="reset">重置</button></div>
+<div class="filters" id="path"></div><div class="filters" id="parts"></div>
+<div class="bar"><span id="total" aria-live="polite"></span><button id="favs" aria-pressed="false">☆ 只看收藏</button><select aria-label="排序方式" id="sort"><option value="default">按推荐顺序</option><option value="top">前四率优先</option><option value="win">登顶率优先</option><option value="avg">平均名次优先</option><option value="lv">搜牌等级从低到高</option></select></div>
+</div>
+<div id="results" class="results"></div>
+</aside>
+<article class="detail" id="detail"></article>
+</div>
+<details id="notes" class="notes"><summary>分档、数据口径和参考来源　·　2026 年 12 月 23 日</summary>
+<p><b>更新范围</b>　每日北京时间 09:00 计划检查公开榜单，任务可能稍有延迟。校验通过后更新版本、样本量、前四率、登顶率、平均名次和推荐排序。上游未更新时统计数值可能与前一天相同。空榜、结构异常或抓取失败时保留上次可用数据。页面标记的是核对时间。阵容站位、转职对照、合奏和解锁攻略以 S19 的 19.2 为基准，跨版本请以游戏提示为准。</p>
+<p><b>动态评级</b>　P0 需要前四率至少 53% 且平均名次不高于 4.35。P1 需要前四率至少 49% 且平均名次不高于 4.60。其余前四率至少 41% 或登顶率至少 10% 的阵容为 P2，其他为 P3。同档优先前四，同时考虑登顶率和均排。无独立数据的攻略沿用原参考档。新赛季不会套用旧卡组的统计。</p>
+<p><b>开局怎么用铲子和锅</b>　散件本身不保证优势。能立刻升档、换掉弱挂件，又不抢主C第一件关键装时，优先合成。相反，合完仍差人或要等五费时先留散件。金铲铲优先看乐队，金锅锅优先看职业。点纹章筛选方案，再点阵容看佩戴者和成型图。每次模拟一枚，不叠加多转。</p>
+<p>进入阵容后可以切换转职或对照原阵。四人口起，推荐持有人在场时才会佩戴。常规成型人口开始执行换人。提前做解锁任务时保留原站位。牌没到或星级不够，先留现有两星牌。标有“专属”的路线仍然需要对应海克斯。</p>
+<p><b>胜率怎么算</b>　取自 2026 年 12 月 23 日金铲铲大数据检索器，版本 19.2，版本总数 136,278。每次筛选一种纹章，携带者不限，查看阵容页签。组合前四率与登顶率按同阵容分类与该纹章同时出现计算。样本标记是能在最小样本 100 或 300 下看到的结果，不是精确条数。带转版不单独重评 P 档。</p>
+<p>部分组合另用“排除条件”查同阵容未携带该章的对局，排除组仍能有其他转职。两组差值为百分点，不能直接当作开局拿到散件的胜率提升。成型、血量、对局时长和后期拿到的额外纹章都会影响结果。高能流行纹章有图鉴记录，本次筛选结果为 0 条，不能据此判断常规局一定能获得。</p>
+<p><a href="https://www.dataj.cc/explorer" target="_blank" rel="noopener">转职组合检索器</a><a href="https://www.dataj.cc/database/equip" target="_blank" rel="noopener">纹章图鉴与配方</a><a href="https://www.dataj.cc/equip" target="_blank" rel="noopener">装备统计</a><a href="https://www.sina.cn/news/detail/5368476694745258.html" target="_blank" rel="noopener">官方合成表</a></p>
+<p><b>每个阶段的羁绊</b>　点羁绊名可以看本阶段的上场成员、档位效果和补位人选。常规羁绊按不同单位计数，一种只算一次。专属羁绊单列，不计入史密奇的九羁绊。数字显示实际生效的档位，点进去能看上场数量。转职按本页选中的一枚计，额外人口和棱彩任务请看实际对局。</p>
+<p>K/DA 默认每张 1 星，赌妮蔻路线从 8 人口起按冲阿卡丽的目标星级展示，可在“羁绊设置”中逐张调整。芬妮可切换形态。琴女路线示例采用第 18 组合奏，客串 K/DA，其他阵容默认不额外计算本局随机成员。</p>
+<p><a href="https://www.dataj.cc/database/trait" target="_blank" rel="noopener">羁绊图鉴与图标</a><a href="https://jcc.np5.top/tools/s19-odds?topic=ensemble" target="_blank" rel="noopener">40 组合奏成员</a><a href="https://news.17173.com/content/12102026/124733450.shtml" target="_blank" rel="noopener">19.1A 调整</a><a href="https://news.17173.com/content/12172026/104850881.shtml" target="_blank" rel="noopener">19.2 调整</a></p>
+<p><b>按人口看站位</b>　默认展示常规成型图。选择人口，或按“下一步”查看完整换人顺序。圆点表示同一人口还有任务图或过渡图。没有标记主C、主坦时，按当步文字先用打工牌。1 至 3 人口按野怪来牌灵活替换。超过常规人口的补强可选，升人口前先保质量。</p>
+<p>每套站位与逐级换人都是结合技能、射程和该阵容写的参考路线。落点按棋盘正面看，遇到聚光灯、乐器、转职或特殊格时优先按对局调整。海克斯按国服出现阶段搭配，推荐顺序由我判断，选完强化后按实际情况调整。</p>
+<p><a href="https://www.dataj.cc/hero" target="_blank" rel="noopener">英雄头像与装备图标</a><a href="https://www.dataj.cc/database/hero" target="_blank" rel="noopener">攻击距离</a><a href="https://www.dataj.cc/hex" target="_blank" rel="noopener">海克斯出现轮次与图标</a><a href="https://www.dataj.cc/database/hex" target="_blank" rel="noopener">强化效果</a></p>
+<p><b>P0</b> 优先练，琴女仅限有条件升十的局。<b>P1</b> 装备适合就能走。<b>P2</b> 需要经济、来牌或强化配合。<b>P3</b> 小众备选，适合特别胡或想换口味时尝试。</p>
+<p>有当期数据的 P 档按上方规则计算，打法附带的开局要求仍需满足。榜单原始评级单独显示。每套的“搜牌等级”是建议集中花钱的阶段，阵容名单展示的是后续成型目标。装备按分配顺序列出，不必凑满九件。</p>
+<p>统计取自<a href="https://www.dataj.cc/comp" target="_blank" rel="noopener">金铲铲大数据 19.2 榜单</a>，读取时版本总样本 136,278 局，页面最小样本设为 50。26 套沿用对应阵容分类的数据，具体站位、替补和最终名单可变。4 套补充玩法没有独立统计。低出场阵容波动较大，成型数据也不能代表从开局硬玩的成功率。攻略未在客户端逐一实测。</p>
+<p>阵容门槛参考正式服攻略和版本公告。旧图鉴对扎克和琴女的计数有差异，本表按 7 级凑 5 人、10 级累计 20 次规划。若游戏内任务条与表格不同，优先看任务条。资料页会随补丁变化。</p>
+<p><a href="https://weibo.com/ttarticle/p/show?id=2309405376824011522574" target="_blank" rel="noopener">19.2 官方公告</a><a href="https://m.ali213.net/news/gl2612/1832401.html" target="_blank" rel="noopener">解锁任务总表</a><a href="https://www.dataj.cc/database/hero" target="_blank" rel="noopener">弈子图鉴</a><a href="https://www.dianjingfeng.com/gl/96457.html" target="_blank" rel="noopener">合奏运营</a><a href="https://shouyou.3dmgame.com/gl/645260.html" target="_blank" rel="noopener">扎克解锁</a><a href="https://jcc.aitft.com/jcc/meta" target="_blank" rel="noopener">高分段环境对照</a></p>
+</details>
+<footer>玩家整理 · 非官方攻略　|　收藏仅存于本机浏览器 <button id="toTop">回到顶部</button></footer>
+</main>
+<script src="./guide.js"></script>
+<script src="./current.js"></script></body></html>
