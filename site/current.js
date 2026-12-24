@@ -59,8 +59,8 @@ async function updateFeed(){
 let initRank={"version":"19.2","season":19,"samples":136278,"rows":[{"label":"爵士天使","grade":"B","avg":"4.48","use":"1.29","win":"11.8%","top":"50.1%"},{"label":"赌艾希","grade":"S","avg":"4.21","use":"1.14","win":"13.8%","top":"55.7%"},{"label":"6护卫","grade":"A","avg":"4.30","use":"1.10","win":"13.4%","top":"54.6%"},{"label":"永恩亚索","grade":"B","avg":"4.53","use":"0.87","win":"8.6%","top":"50.7%"},{"label":"五杀摇滚","grade":"A","avg":"4.31","use":"0.72","win":"16.3%","top":"53.1%"},{"label":"离子火花","grade":"B","avg":"4.40","use":"0.51","win":"10.7%","top":"51.6%"},{"label":"爵士金克丝","grade":"C","avg":"4.76","use":"0.35","win":"8.1%","top":"44.4%"},{"label":"高能流行","grade":"C","avg":"4.79","use":"0.27","win":"12.9%","top":"42.6%"},{"label":"主宰花射","grade":"D","avg":"4.93","use":"0.27","win":"7.2%","top":"41.4%"},{"label":"琴女17","grade":"S","avg":"3.88","use":"0.17","win":"40.8%","top":"57.4%"},{"label":"心之钢","grade":"D","avg":"4.95","use":"0.16","win":"10.9%","top":"42.0%"},{"label":"编舞永恩","grade":"D","avg":"4.88","use":"0.15","win":"13.9%","top":"42.1%"},{"label":"真实伤害","grade":"D","avg":"5.00","use":"0.07","win":"11.8%","top":"40.5%"},{"label":"国风95","grade":"B","avg":"4.40","use":"0.06","win":"12.8%","top":"50.5%"},{"label":"他是电 他是光","grade":"D","avg":"4.94","use":"0.05","win":"9.3%","top":"41.6%"},{"label":"赌死歌","grade":"D","avg":"4.96","use":"0.04","win":"4.5%","top":"44.0%"},{"label":"天才玛尔扎哈","grade":"D","avg":"5.15","use":"0.04","win":"4.9%","top":"36.3%"},{"label":"编舞阿狸","grade":"D","avg":"5.58","use":"0.03","win":"7.6%","top":"28.8%"},{"label":"泽丽95","grade":"D","avg":"4.89","use":"0.02","win":"14.2%","top":"41.4%"},{"label":"古典乐烬","grade":"D","avg":"5.17","use":"0.02","win":"7.2%","top":"37.6%"},{"label":"赌妮蔻","grade":"D","avg":"5.55","use":"0.02","win":"3.8%","top":"30.3%"},{"label":"举高点，提伯斯！我看不到舞台","grade":"D","avg":"5.05","use":"0.01","win":"5.9%","top":"37.5%"},{"label":"摇滚VN","grade":"D","avg":"5.31","use":"0.01","win":"2.0%","top":"33.6%"},{"label":"救生员值班中","grade":"D","avg":"5.41","use":"0.01","win":"3.4%","top":"29.7%"},{"label":"赌德莱文","grade":"D","avg":"6.00","use":"0.01","win":"4.7%","top":"18.6%"},{"label":"狂斧渐强音","grade":"D","avg":"5.06","use":"0.00","win":"2.0%","top":"42.0%"}],"checked":"2026-12-23T08:47:27.281Z","source":"https://www.dataj.cc/comp"};
 
 const icon=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+vector[k]+'</svg>'
-const pages=['library','ranking','recipes']
-const sections={board:'站位',gear:'出装',augment:'海克斯',traits:'羁绊',flow:'运营',emblem:'转职'}
+const pages=['library','ranking','recipes','artifacts']
+const sections={board:'站位',gear:'出装',artifact:'神器',augment:'海克斯',traits:'羁绊',flow:'运营',emblem:'转职'}
 let currentPage='library',panel='board',tierFilter='',isDetail=false,toastTimer,openEm=''
 const modes=['全部','追三','八级','上9/10','专属']
 const modeTitle={'全部':'全部','追三':'追三星','八级':'八级','上9/10':'九五+','专属':'专属'}
@@ -92,9 +92,13 @@ function rankRow(b){
  '<span class="listTitle"><span class="entryName"><strong>'+b.name+'</strong>'+tag(b)+chip+'</span><small>'+secondary+'</small></span>'+
  '<span class="listData">'+(value==='—'?'<small>参考</small>':'<b>'+value+'</b><small>'+label+(p?' · 带转':'')+'</small>')+'</span></button>'
 }
+function matchesSearch(b,words){
+ const index=searchStr(activeRoster(b))
+ return words.every(w=>index.includes(w))
+}
 function listing(){
- const words=$('q').value.toLowerCase().trim().split(/[\s，、,+]+/).filter(Boolean)
- shown=roster.filter(b=>(!filterEm||byEm(filterEm,b.id))&&(!tierFilter||tierFilter===b.tier)&&(!only||favorites.has(b.id))&&(!part||b.parts.includes(part))&&(path==='全部'||path===b.kind)&&words.every(w=>searchStr(b).includes(w)))
+ const words=$('q').value.toLowerCase().trim().split(/[\s，、,]+/).filter(Boolean)
+ shown=roster.filter(b=>(!filterEm||byEm(filterEm,b.id))&&(!tierFilter||tierFilter===b.tier)&&(!only||favorites.has(b.id))&&(!part||b.parts.includes(part))&&(path==='全部'||path===b.kind)&&(!words.length||matchesSearch(b,words)))
  const order=$('sort').value
  if(order==='lv')shown.sort((a,b)=>a.lv-b.lv)
  else if(filterEm){
@@ -155,7 +159,8 @@ function tabBody(b){
  const p=eCurrent(b)
  if(panel==='board')return tactical(b)
  if(panel==='traits')return stageSwitch(b)+'<div id="syPanel">'+traitsPanel(b)+'</div>'
- if(panel==='gear')return '<div class="sectionHead"><h3>出装优先级</h3><small>从上到下分配</small></div><div class="equip">'+itemRow(b)+'</div><div class="sectionHead"><h3>开局散件</h3></div><div class="items">'+[...b.parts].map(a=>emIc(({剑:1001,弓:1002,棒:1003,泪:1004,拳:1009,肉:1007})[a])+parts[a]).join('')+'</div><div class="sectionHead"><h3>装备过渡</h3></div><p>'+b.early+'</p>'+(p&&!originalE?'<p class="micro">'+p.note+'</p>':'')+'<p class="micro">前排先做一件能稳血的坦装。装备不够时先保主C的启动和输出。</p>'
+ if(panel==='gear')return '<div class="sectionHead"><h3>出装优先级</h3><button data-detail="artifact">有神器怎么换 '+icon('right')+'</button></div><div class="equip">'+itemRow(b)+'</div><div class="sectionHead"><h3>开局散件</h3></div><div class="items">'+[...b.parts].map(a=>emIc(({剑:1001,弓:1002,棒:1003,泪:1004,拳:1009,肉:1007})[a])+parts[a]).join('')+'</div><div class="sectionHead"><h3>装备过渡</h3></div><p>'+b.early+'</p>'+(p&&!originalE?'<p class="micro">'+p.note+'</p>':'')+'<p class="micro">前排先做一件能稳血的坦装。装备不够时先保主C的启动和输出。</p>'
+ if(panel==='artifact')return artifactPanel(b)
  if(panel==='augment')return augPanel(b)
  if(panel==='flow')return lockPanel(b)+'<div class="sectionHead"><h3>运营路线</h3></div><dl class="steps">'+[['开局',b.early],['搜牌',b.mid],['调整',b.tips]].map(([n,x])=>'<div><dt>'+n+'</dt><dd>'+x+'</dd></div>').join('')+'</dl>'+(reasons[b.id]?'<p class="tip">'+reasons[b.id]+'</p>':'')+detailFooter(b)
  return ownedEmblem(b)
@@ -263,6 +268,8 @@ function setScene(){
  setVisible('lineups',currentPage==='library')
  setVisible('ranking',currentPage==='ranking')
  setVisible('recipes',currentPage==='recipes')
+ setVisible('artifacts',currentPage==='artifacts')
+ if(currentPage==='artifacts'&&!$('artifactList').innerHTML)relicDirectory()
  document.body.classList.toggle('viewing',isDetail&&mobile.matches)
  document.body.classList.toggle('inLibrary',currentPage==='library')
  document.querySelectorAll('[data-view]').forEach(t=>{
@@ -280,13 +287,21 @@ function chooseFromEm(key,id){
  for(let p of emList(key))activateE(p.id,key)
  choice=+id;controls();listing();go(+id)
 }
-function go(id,reset=false,fromUrl=false){
+function go(id,reset=false,fromUrl=false,match=''){
  if(!by(id))return
  restoreRoute()
  if(!isDetail){previousY=window.scrollY}
  if(!fromUrl&&(reset||!shown.some(b=>b.id===id)))defaults()
  currentPage='library';isDetail=true;choice=id;panel='board'
- if(fromUrl&&sections[new URL(location.href).searchParams.get('tab')])panel=new URL(location.href).searchParams.get('tab')
+ const q=new URL(location.href).searchParams
+ relicFocus=fromUrl?q.get('item')||'':match
+ if(!fromUrl&&!reset&&$('q').value.trim()){
+  const word=$('q').value.trim().toLowerCase(),r=buildsFor(activeRoster(by(id))).find(r=>itemWords(r.artifact).includes(word))
+  if(r&&word!=='飞升')relicFocus=relicCode(r)
+  else if(all[id].picks.some(g=>g.names.some(n=>n.toLowerCase().includes(word))))panel='augment'
+ }
+ if(relicFocus)panel='artifact'
+ if(fromUrl&&Object.hasOwn(sections,q.get('tab')))panel=q.get('tab')
  filters(false);setScene();controls();listing();show();beginDetail()
  if(!fromUrl)routeTo(id)
  if(!mobile.matches)window.scrollTo(0,0)
@@ -300,6 +315,7 @@ function routeTo(id,replace=false){
  const url=new URL('./',location.href),st=stInfo(by(id))
  url.searchParams.set('comp',id);url.searchParams.set('stage',all[id].steps[st.at].label)
  if(panel!=='board')url.searchParams.set('tab',panel)
+ if(panel==='artifact'&&relicFocus&&buildsFor(activeRoster(by(id))).some(r=>relicCode(r)===relicFocus))url.searchParams.set('item',relicFocus)
  const e=eCurrent(by(id));if(e&&!originalE)url.searchParams.set('emblem',e.key)
  const method=replace||history.state?.board?'replaceState':'pushState'
  history[method]({board:true,back:method==='pushState'||!!history.state?.back},'',url)
@@ -341,6 +357,15 @@ function toggleEmFilter(key){
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return;const d=el.dataset
  if(d.view)return changePage(d.view)
+ if(d.recipeKey){trayE=emDb[d.recipeKey].a;openEm=d.recipeKey;changePage('recipes');$('recipeCard').scrollIntoView({block:'start'});return}
+ if(d.relgroup){relicGroup=d.relgroup;relicDirectory();return}
+ if(d.relreset!==undefined){relicGroup='全部';$('relicQuery').value='';relicDirectory();return}
+ if(d.relicgo!==undefined)return go(+d.relicgo,true,false,d.match)
+ if(el.id==='toggleAugs'){
+  const items=[...document.querySelectorAll('.augChoice')],open=items.some(x=>!x.open)
+  for(const item of items)item.open=open
+  syncAugToggle();return
+ }
  if(d.rank){
   rankSort=d.rank;document.querySelectorAll('[data-rank]').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));drawRanks();return
  }
@@ -377,6 +402,14 @@ document.addEventListener('click',e=>{
  else return
  refresh()
 })
+function syncAugToggle(){
+ const bt=$('toggleAugs');if(!bt)return
+ const expanded=[...document.querySelectorAll('.augChoice')].every(x=>x.open)
+ bt.textContent=expanded?'收起全部介绍':'展开全部介绍'
+ bt.setAttribute('aria-expanded',String(expanded))
+}
+document.addEventListener('toggle',e=>{if(e.target.classList.contains('augChoice'))syncAugToggle()},true)
+$('relicQuery').addEventListener('input',relicDirectory)
 $('q').addEventListener('input',refresh)
 $('sort').addEventListener('change',()=>{choice=-1;refresh()})
 $('emPick').addEventListener('change',e=>toggleEmFilter(e.target.value))

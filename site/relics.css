@@ -1,0 +1,135 @@
+.ic_art0{background-image:url("./img/art-0.webp")}
+.ic_art1{background-image:url("./img/art-1.webp")}
+.ic_art2{background-image:url("./img/art-2.webp")}
+.ic_art3{background-image:url("./img/art-3.webp")}
+.ic_art4{background-image:url("./img/art-4.webp")}
+.ic_art5{background-image:url("./img/art-5.webp")}
+.ic_art6{background-image:url("./img/art-6.webp")}
+.ic_art7{background-image:url("./img/art-7.webp")}
+.ic_art8{background-image:url("./img/art-8.webp")}
+.ic_art9{background-image:url("./img/art-9.webp")}
+.ic_art10{background-image:url("./img/art-10.webp")}
+.ic_art11{background-image:url("./img/art-11.webp")}
+.ic_art12{background-image:url("./img/art-12.webp")}
+.ic_art13{background-image:url("./img/art-13.webp")}
+.ic_art14{background-image:url("./img/art-14.webp")}
+.ic_art15{background-image:url("./img/art-15.webp")}
+.ic_art16{background-image:url("./img/art-16.webp")}
+.ic_art17{background-image:url("./img/art-17.webp")}
+.ic_art18{background-image:url("./img/art-18.webp")}
+.ic_art19{background-image:url("./img/art-19.webp")}
+.ic_art20{background-image:url("./img/art-20.webp")}
+.ic_art21{background-image:url("./img/art-21.webp")}
+.ic_art22{background-image:url("./img/art-22.webp")}
+.ic_art23{background-image:url("./img/art-23.webp")}
+.ic_art24{background-image:url("./img/art-24.webp")}
+.ic_art25{background-image:url("./img/art-25.webp")}
+.ic_art26{background-image:url("./img/art-26.webp")}
+.ic_art27{background-image:url("./img/art-27.webp")}
+.ic_art28{background-image:url("./img/art-28.webp")}
+.ic_art29{background-image:url("./img/art-29.webp")}
+.ic_art30{background-image:url("./img/art-30.webp")}
+
+/* 阵容内的神器清单、换装预览与全局图鉴 */
+.detailHead .sectionNav{justify-content:space-between;gap:5px}
+.buildList,.bookItem,.forgeHint{background:#111926;border:1px solid var(--line);border-radius:13px}
+.buildCard+.buildCard,.bookTeams button,.augChoice+.augChoice{border-top:1px solid var(--line)}
+.buildCard summary,.bookItem summary,.augChoice summary,.bookTeams button,.bookSearch,.forgeHint,.augJump,.forgeHint button{display:flex;align-items:center;gap:12px}
+:is(.buildCard,.bookItem,.augChoice) summary{list-style:none}
+:is(.buildCard,.bookItem,.augChoice) summary::-webkit-details-marker{display:none}
+:is(.buildCard,.bookItem,.augChoice) summary>.ico,.bookTeams .ico{width:15px;height:15px;color:var(--muted);margin-left:auto;flex:none}
+:is(.buildCard,.bookItem,.augChoice)[open]>summary>.ico{transform:rotate(90deg);color:var(--mint)}
+.buildCard summary{padding:13px 16px}
+.relicIcon{width:42px;height:42px;border:1px solid #7d6240;border-radius:9px}
+.buildName,.bookTeams button>span:nth-child(2),.bookItem summary>span:nth-child(2){flex:1}
+.buildName small,.bookTeams small,.augChoice small{display:block;font-size:.815rem;color:var(--muted)}
+.pairHero,.bestHolders,.bestHolders>span,.bookTitle,.relicKit>span{display:flex;align-items:center;gap:7px}
+.pairHero{width:34%;font-size:.94rem}
+.pairHero b,.bookTeams b,.augOne b{font-weight:560}
+.pairHero .art,.bestHolders .art,.bookTeams .art{width:32px;height:32px;border-radius:50%}
+.buildInfo,.bookBody{padding:0 16px 15px;font-size:.93rem;line-height:1.65;color:var(--light)}
+.buildCard[open] summary .buildName b,.bookItem[open] .bookTitle b,.matchTag,.relicWarn{color:var(--gold)}
+.fitTag,.bookTitle small,.bookLabel{color:var(--mint);font-size:.8rem;font-weight:550}
+.fitTag,.bookTitle small{background:#193336;border-radius:5px;padding:2px 6px;display:inline-block;vertical-align:1px;line-height:1.5}
+.fitTag{margin-right:7px}
+.relicKit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;border-radius:9px;background:var(--raised);padding:11px;gap:6px}
+.relicKit>span{font-size:.86rem;line-height:1.35}
+.relicKit .art{width:32px;height:32px}
+.equipEffect,.bookTip,.relicFoot{color:var(--muted);font-size:.9rem}
+.equipEffect b{color:var(--light);font-weight:500}
+.relicWarn,.bookTip{margin-top:6px}
+.relicFoot{margin-top:17px}
+.bookSearch{margin-bottom:13px}
+#relicCount{font-size:.88rem;color:var(--muted);min-width:44px;text-align:right}
+#relicGroups{display:flex;gap:8px}
+#artifactList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+#artifactList .none{grid-column:1/-1}
+.bookItem summary{padding:15px}
+.bookItem .relicIcon{width:48px;height:48px}
+.bestHolders{margin-top:5px;flex-wrap:wrap;gap:4px 13px}
+.bestHolders>span{gap:4px;font-size:.84rem;color:var(--light)}
+.bestHolders .art{width:22px;height:22px}
+.bookLabel{padding:15px 0 6px}
+.bookTeams button{width:100%;padding:10px 0;gap:9px}
+.bookTeams button:last-child{padding-bottom:0}
+.bookTeams .matchTag{color:var(--gold)}
+/* 每轮的首选和备选各自展开 */
+.augList{gap:14px}
+.augList .augRow{display:block;padding:14px 16px;background:#111926}
+.augHead{padding-bottom:5px}
+.augHead em{font-style:normal;font-size:.83rem}
+.augChoice summary{padding:10px 0;min-height:52px}
+.augChoice .art{border-radius:9px;background-color:var(--raised)}
+.augText{padding:0 0 12px 50px;color:var(--light);font-size:.92rem}
+.augText p+p{color:var(--muted);margin-top:4px}
+.augJump,.forgeHint button{font-size:.9rem;color:var(--mint);gap:5px}
+.augJump{margin-top:7px;min-height:36px}
+.augReason{padding:9px 12px;background:#1b2839;border-radius:8px;color:var(--light);font-size:.89rem;margin-top:4px}
+.forgeHint{padding:12px 16px;font-size:.9rem;color:var(--light);justify-content:space-between;flex-wrap:wrap;gap:6px}
+.forgeHint b{color:var(--gold)}
+.forgeHint .ico,.augJump .ico,.sectionHead button .ico{width:15px}
+@media(hover:hover){
+ .bookTeams button:hover,.augChoice summary:hover,.buildCard summary:hover,.bookItem summary:hover{color:var(--mint)}
+}
+@media(max-width:830px){#artifactList{grid-template-columns:1fr;gap:9px}}
+@media(max-width:700px){
+ #relicGroups{gap:5px}
+ #relicGroups button{flex:1;text-align:center;justify-content:center;padding:7px 1px;font-size:.88rem}
+ .buildCard summary,.bookItem summary{gap:9px;padding:12px}
+ .buildInfo,.bookBody{padding:0 12px 13px}
+ .bookItem .relicIcon{width:43px;height:43px}
+ .pairHero{width:31%;gap:6px;font-size:.87rem}
+ .pairHero .art{width:28px;height:28px}
+ .buildName b,.bookTitle b{font-size:.95rem}
+ .relicKit{padding:12px 6px}
+ .relicKit>span{flex-direction:column;text-align:center;gap:6px;font-size:.82rem}
+ .relicKit .art{width:33px;height:33px}
+ .augList .augRow{padding:12px}
+ .augText{padding-left:0}
+ .augChoice summary{gap:9px;font-size:.94rem}
+ .augChoice .art{width:36px;height:36px}
+ .bestHolders{gap:4px 9px}
+ .bookSearch{gap:6px}
+ .bookSearch input{font-size:.91rem}
+ .buildName small,.bookTeams small,.augChoice small{font-size:.81rem}
+ .forgeHint button{min-height:34px}
+}
+@media(max-width:420px){
+ .detailHead .sectionNav{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr repeat(3,1fr);gap:2px}
+ .detailHead .sectionNav button{min-width:0;font-size:clamp(13px,3.9vw,15px)}
+ .detailHead .sectionNav button[aria-pressed=true]:after{left:8%;right:8%}
+ .bestHolders .art{width:19px;height:19px}
+ .bestHolders>span{font-size:.79rem}
+}
+@media(max-width:365px){
+ .relicIcon{width:34px;height:34px}
+ .buildCard summary{padding-inline:9px;gap:6px}
+ .pairHero{width:33%;gap:4px}
+ .pairHero .art{width:24px;height:24px}
+ .pairHero b,.buildName b{font-size:.84rem}
+ .buildName small{font-size:.76rem}
+ .bookItem .relicIcon{width:38px;height:38px}
+ .bookItem summary{gap:8px;padding-inline:9px}
+ .bestHolders{gap:4px 7px}
+ .bookSearch input{font-size:.84rem}
+}

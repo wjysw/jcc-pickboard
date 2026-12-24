@@ -3,16 +3,17 @@
 <head>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b101b"><meta name="description" content="国服金铲铲之战阵容强度榜、逐级站位、转职和解锁攻略。"><link rel="icon" href="./icon.svg"><link rel="manifest" href="./app.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b101b"><meta name="description" content="国服金铲铲之战阵容强度榜、逐级站位、转职、神器搭配、海克斯介绍和解锁攻略。"><link rel="icon" href="./icon.svg"><link rel="manifest" href="./app.webmanifest">
 <title>阵容速查 · 金铲铲之战</title>
-<link rel="stylesheet" href="./guide.css?v=2">
-<link rel="stylesheet" href="./layout.css?v=2">
-<link rel="stylesheet" href="./mobile.css?v=2">
+<link rel="stylesheet" href="./guide.css?v=3">
+<link rel="stylesheet" href="./layout.css?v=3">
+<link rel="stylesheet" href="./mobile.css?v=3">
+<link rel="stylesheet" href="./relics.css?v=3">
 </head>
 <body>
 <header class="topbar"><div class="topin">
 <a class="brand" href="./"><img src="./icon.svg" alt="" width="32" height="32"><strong>阵容速查</strong><span class="version" id="dynVersion">国服 19.2</span></a>
-<nav class="mainNav" aria-label="主导航"><button data-view="library">阵容库</button><button data-view="ranking">强度榜</button><button data-view="recipes">转职表</button><a href="./collab.html">合奏速查</a></nav>
+<nav class="mainNav" aria-label="主导航"><button data-view="library">阵容库</button><button data-view="ranking">强度榜</button><button data-view="recipes">转职表</button><button data-view="artifacts">神器表</button><a href="./collab.html">合奏速查</a></nav>
 <button class="toptool" id="guide"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>数据说明</button>
 </div></header>
 <main>
@@ -21,7 +22,7 @@
  <aside aria-label="阵容选择">
   <div class="finder">
    <div class="findRow">
-    <label class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" aria-label="搜索阵容、英雄、装备、羁绊或海克斯" placeholder="搜阵容、棋子、装备" autocomplete="off"></label>
+    <label class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" aria-label="搜索阵容、英雄、装备、神器、羁绊或海克斯" placeholder="搜英雄、神器、海克斯" autocomplete="off"></label>
     <button id="toggleFilters" aria-expanded="false" aria-controls="refine"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>筛选<span id="dots"></span></button>
    </div>
    <div class="kinds" id="path"></div>
@@ -52,10 +53,19 @@
  <div class="pageHead"><div><h1>转职表</h1><p>按手里的散件或纹章找阵容，选择后查看换人和站位。</p></div><span class="version">S19 · 19.2</span></div>
  <div id="emStart"></div>
 </section>
+<section class="subPage" id="artifacts" hidden>
+ <div class="pageHead"><div><h1>神器速查 <span class="version">S19 · 19.2</span></h1><p>点神器看效果和适合的阵容，再点阵容看三件套。</p></div></div>
+ <div class="bookSearch"><label class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input type="search" id="relicQuery" aria-label="搜索神器、英雄或阵容" placeholder="搜神器或英雄，如火炮、铁男" autocomplete="off"></label><span id="relicCount" aria-live="polite"></span></div>
+ <div id="relicGroups" class="rankControl" role="group" aria-label="神器分类"></div>
+ <div id="artifactList"></div>
+ <p class="micro relicFoot">仅列本攻略收录的搭配。强搭配综合技能机制和常用持有者推荐，未单独统计胜率。<a href="https://www.dataj.cc/database/equip" target="_blank" rel="noopener">装备图鉴</a> · <a href="https://www.dataj.cc/equip" target="_blank" rel="noopener">携带者参考</a></p>
+</section>
 </main>
 <dialog id="dataDialog" aria-labelledby="dataTitle"><div class="dialogTop"><h2 id="dataTitle">数据说明</h2><button id="closeNotes" aria-label="关闭说明"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <p id="editionHint" class="micro"></p><details open id="notes" class="notes"><summary>分档、更新范围与参考来源</summary>
 <p><b>更新范围</b>　每日北京时间 09:00 计划检查公开榜单，任务可能稍有延迟。校验通过后更新版本、样本量、前四率、登顶率、平均名次和推荐排序。上游未更新时统计数值可能与前一天相同。空榜、结构异常或抓取失败时保留上次可用数据。页面标记的是核对时间。阵容站位、转职对照、合奏和解锁攻略以 S19 的 19.2 为基准，跨版本请以游戏提示为准。</p>
+<p><b>神器与海克斯</b>　按 S19 国服 19.2 图鉴整理，12 月 24 日核对。神器表按原阵容展示，阵容内的换装会保留所选纹章。强搭配、替换哪件和拿取时机是攻略建议。神器和海克斯说明不随每日榜单更新。19.2d 已调整艾希和内瑟斯，19.2 的汇总数据包含调整前对局。</p>
+<p><a href="https://www.dataj.cc/database/equip" target="_blank" rel="noopener">神器效果与图标</a><a href="https://www.dataj.cc/equip" target="_blank" rel="noopener">装备持有者</a><a href="https://www.9game.cn/jcczz/12302129.html" target="_blank" rel="noopener">搭配参考</a><a href="https://www.dataj.cc/database/hex" target="_blank" rel="noopener">海克斯图鉴</a><a href="https://www.taptap.cn/moment/885107342218104714" target="_blank" rel="noopener">19.2d 公告</a></p>
 <p><b>动态评级</b>　P0 需要前四率至少 53% 且平均名次不高于 4.35。P1 需要前四率至少 49% 且平均名次不高于 4.60。其余前四率至少 41% 或登顶率至少 10% 的阵容为 P2，其他为 P3。同档优先前四，同时考虑登顶率和均排。无独立数据的攻略沿用原参考档。新赛季不会套用旧卡组的统计。</p>
 <p><b>开局怎么用铲子和锅</b>　散件本身不保证优势。能立刻升档、换掉弱挂件，又不抢主C第一件关键装时，优先合成。相反，合完仍差人或要等五费时先留散件。金铲铲优先看乐队，金锅锅优先看职业。点纹章筛选方案，再点阵容看佩戴者和成型图。每次模拟一枚，不叠加多转。</p>
 <p>进入阵容后可以切换转职或对照原阵。四人口起，推荐持有人在场时才会佩戴。常规成型人口开始执行换人。提前做解锁任务时保留原站位。牌没到或星级不够，先留现有两星牌。标有“专属”的路线仍然需要对应海克斯。</p>
@@ -76,4 +86,4 @@
 </details>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<script src="./guide.js?v=2"></script><script src="./current.js?v=2"></script></body></html>
+<script src="./guide.js?v=3"></script><script src="./relics.js?v=3"></script><script src="./current.js?v=3"></script></body></html>

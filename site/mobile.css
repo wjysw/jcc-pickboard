@@ -111,3 +111,6 @@
 
 @media(max-width:700px){.planRows button{gap:7px}.planRows button>small{flex:none;font-size:.8rem}.planRows button>.ico{width:12px}.planRows button>span small{max-width:none}.planRows button>span:nth-child(2){max-width:none}.recipeGrid .emArt{width:30px;height:30px}.detailHead .sectionNav{gap:5px}}
 @media(max-width:360px){.brand img{width:26px;height:26px}.filterLine #parts button{min-width:28%}.lvs{gap:2px}.profile{display:none}.headline h1{font-size:.99rem}.entryName strong{font-size:.94rem}.listTitle small{font-size:.78rem}.detailHead .sectionNav{gap:3px}.packs>span{font-size:.8rem}.together .stageBadge{font-size:.78rem}.syDetail{padding:10px}.stageSwitch select{max-width:67%}.planRows .ico{display:none}.recipeTabs button{padding:6px 5px}.pageHead h1{font-size:1.23rem}}
+@media(max-width:760px) and (min-width:701px){.mainNav{gap:13px}.brand{gap:7px;font-size:1.02rem}.mainNav>*{font-size:.9rem}}
+@media(max-width:700px){.mainNav>*{min-width:0;flex:1}.mainNav>*:last-child{flex:1.22}}
+@media(max-width:360px){.mainNav>*{font-size:.84rem}}
