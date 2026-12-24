@@ -43,11 +43,6 @@ function useFeed(f){
  drawRanks();drawStatus(f);
  $('editionHint').textContent=liveVer==='19.2'?'站位与转职 · 19.2':'历史攻略 19.2 · 当期强度 '+liveVer
 }
-function freshPage(){
- const y=window.scrollY,old=$('results').scrollTop
- listing();show();$('results').scrollTop=old
- if(document.body.classList.contains('viewing'))window.scrollTo(0,y)
-}
 async function updateFeed(){
  if(inFlightUi)return;inFlightUi=true;
  const bt=$('getLatest');bt.disabled=true;bt.textContent='核对中'
@@ -60,46 +55,341 @@ async function updateFeed(){
  }catch{drawStatus(latestFeed,true)}
  finally{bt.disabled=false;bt.textContent='刷新';inFlightUi=false}
 }
-function fromAddress(){
- const url=new URL(location.href);const id=url.searchParams.get('comp');if(id===null||!/^\d+$/.test(id)||!by(+id))return;
- const em=url.searchParams.get('emblem');if(em&&byEm(em,+id))activateE(+id,em);
- const pos=stInfo(by(+id)),stage=url.searchParams.get('stage'),ix=all[+id].steps.findIndex(s=>s.label===stage)
- if(ix>=0)pos.at=ix
- go(+id,false,true);
+
+let initRank={"version":"19.2","season":19,"samples":136278,"rows":[{"label":"爵士天使","grade":"B","avg":"4.48","use":"1.29","win":"11.8%","top":"50.1%"},{"label":"赌艾希","grade":"S","avg":"4.21","use":"1.14","win":"13.8%","top":"55.7%"},{"label":"6护卫","grade":"A","avg":"4.30","use":"1.10","win":"13.4%","top":"54.6%"},{"label":"永恩亚索","grade":"B","avg":"4.53","use":"0.87","win":"8.6%","top":"50.7%"},{"label":"五杀摇滚","grade":"A","avg":"4.31","use":"0.72","win":"16.3%","top":"53.1%"},{"label":"离子火花","grade":"B","avg":"4.40","use":"0.51","win":"10.7%","top":"51.6%"},{"label":"爵士金克丝","grade":"C","avg":"4.76","use":"0.35","win":"8.1%","top":"44.4%"},{"label":"高能流行","grade":"C","avg":"4.79","use":"0.27","win":"12.9%","top":"42.6%"},{"label":"主宰花射","grade":"D","avg":"4.93","use":"0.27","win":"7.2%","top":"41.4%"},{"label":"琴女17","grade":"S","avg":"3.88","use":"0.17","win":"40.8%","top":"57.4%"},{"label":"心之钢","grade":"D","avg":"4.95","use":"0.16","win":"10.9%","top":"42.0%"},{"label":"编舞永恩","grade":"D","avg":"4.88","use":"0.15","win":"13.9%","top":"42.1%"},{"label":"真实伤害","grade":"D","avg":"5.00","use":"0.07","win":"11.8%","top":"40.5%"},{"label":"国风95","grade":"B","avg":"4.40","use":"0.06","win":"12.8%","top":"50.5%"},{"label":"他是电 他是光","grade":"D","avg":"4.94","use":"0.05","win":"9.3%","top":"41.6%"},{"label":"赌死歌","grade":"D","avg":"4.96","use":"0.04","win":"4.5%","top":"44.0%"},{"label":"天才玛尔扎哈","grade":"D","avg":"5.15","use":"0.04","win":"4.9%","top":"36.3%"},{"label":"编舞阿狸","grade":"D","avg":"5.58","use":"0.03","win":"7.6%","top":"28.8%"},{"label":"泽丽95","grade":"D","avg":"4.89","use":"0.02","win":"14.2%","top":"41.4%"},{"label":"古典乐烬","grade":"D","avg":"5.17","use":"0.02","win":"7.2%","top":"37.6%"},{"label":"赌妮蔻","grade":"D","avg":"5.55","use":"0.02","win":"3.8%","top":"30.3%"},{"label":"举高点，提伯斯！我看不到舞台","grade":"D","avg":"5.05","use":"0.01","win":"5.9%","top":"37.5%"},{"label":"摇滚VN","grade":"D","avg":"5.31","use":"0.01","win":"2.0%","top":"33.6%"},{"label":"救生员值班中","grade":"D","avg":"5.41","use":"0.01","win":"3.4%","top":"29.7%"},{"label":"赌德莱文","grade":"D","avg":"6.00","use":"0.01","win":"4.7%","top":"18.6%"},{"label":"狂斧渐强音","grade":"D","avg":"5.06","use":"0.00","win":"2.0%","top":"42.0%"}],"checked":"2026-12-23T08:47:27.281Z","source":"https://www.dataj.cc/comp"};
+
+const icon=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+vector[k]+'</svg>'
+const pages=['library','ranking','recipes']
+const sections={board:'站位',gear:'出装',augment:'海克斯',traits:'羁绊',flow:'运营',emblem:'转职'}
+let currentPage='library',panel='board',tierFilter='',isDetail=false,toastTimer,openEm=''
+const modes=['全部','追三','八级','上9/10','专属']
+const modeTitle={'全部':'全部','追三':'追三星','八级':'八级','上9/10':'九五+','专属':'专属'}
+const groupName=b=>b.kind==='专属'?'专属强化':b.lv<=7?b.lv+' 级慢搜':b.lv===8?'8 级启动':b.lv===9?'9 级运营':'10 级收尾'
+function textNotice(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400)}
+const setVisible=(id,show)=>$(id).hidden=!show
+const press=(test)=>' aria-pressed="'+!!test+'"'
+const rankNum=(b,key)=>b.s?b.s[key]:'—'
+const ratePair=(b,p)=>{const s=emEvidence(p);return p?(s?[s.t+'%',s.w+'%']:['—','—']):[rankNum(b,'top'),rankNum(b,'win')]}
+const flag=(name,key,label,selected)=>'<button data-'+name+'="'+key+'"'+press(selected)+'>'+label+'</button>'
+function controls(){
+ $('path').innerHTML=modes.map(x=>flag('path',x,modeTitle[x],path===x)).join('')
+ $('tierFlags').innerHTML=['P0','P1','P2','P3'].map(x=>flag('tier',x,x,tierFilter===x)).join('')
+ $('parts').innerHTML=Object.entries(parts).map(([k,x])=>flag('part',k,x,part===k)).join('')
+ $('emPick').innerHTML=allOptions()
+ $('favs').setAttribute('aria-pressed',only)
+ $('sort').querySelector('option[value="avg"]').disabled=!!filterEm
+ const picked=[tierFilter,parts[part],filterEm?emShort(filterEm)+'转':''].filter(Boolean)
+ $('dots').textContent=picked.length||''
+ $('chips').hidden=!picked.length
+ $('chips').innerHTML=picked.map(x=>'<span>'+x+'</span>').join('')+'<button data-unfilter>清除条件</button>'
+}
+function rankRow(b){
+ const p=byEm(filterEm,b.id),[top,win]=ratePair(b,p),sort=$('sort').value
+ const secondary=p?emShort(p.key)+'转给'+abbr(p.holder):groupName(b)+' · '+abbr(b.gear[0][0])+' 主C'
+ let [label,value]=sort==='avg'?['均排',rankNum(b,'avg')]:sort==='win'?['登顶',win]:['前四',top]
+ const chip=only||favorites.has(b.id)?'<span class="smallStar">'+icon('star')+'</span>':''
+ return '<button class="entry'+(choice===b.id&&!mobile.matches?' chosen':'')+'" data-go="'+b.id+'">'+tile(b.gear[0][0],'leadPic')+
+ '<span class="listTitle"><span class="entryName"><strong>'+b.name+'</strong>'+tag(b)+chip+'</span><small>'+secondary+'</small></span>'+
+ '<span class="listData">'+(value==='—'?'<small>参考</small>':'<b>'+value+'</b><small>'+label+(p?' · 带转':'')+'</small>')+'</span></button>'
+}
+function listing(){
+ const words=$('q').value.toLowerCase().trim().split(/[\s，、,+]+/).filter(Boolean)
+ shown=roster.filter(b=>(!filterEm||byEm(filterEm,b.id))&&(!tierFilter||tierFilter===b.tier)&&(!only||favorites.has(b.id))&&(!part||b.parts.includes(part))&&(path==='全部'||path===b.kind)&&words.every(w=>searchStr(b).includes(w)))
+ const order=$('sort').value
+ if(order==='lv')shown.sort((a,b)=>a.lv-b.lv)
+ else if(filterEm){
+  if(order==='default')shown.sort((a,b)=>emRank(b)-emRank(a))
+  else{let k=order==='top'?'t':'w';shown.sort((a,b)=>Number(emDb[filterEm].stats[b.id]?.[k]??-1)-Number(emDb[filterEm].stats[a.id]?.[k]??-1))}
+ }else if(order==='default')shown.sort(powerSort)
+ else shown.sort((a,b)=>!a.s||!b.s?Number(!a.s)-Number(!b.s):(parseFloat(a.s[order])-parseFloat(b.s[order]))*(order==='avg'?1:-1))
+ if(shown.length&&!shown.some(x=>x.id===choice)){choice=shown[0].id;panel='board'}
+ $('total').textContent=shown.length+' 套阵容'
+ $('finishFilters').textContent='查看 '+shown.length+' 套'
+ $('results').innerHTML=shown.map(rankRow).join('')||'<div class="none">'+(only&&!favorites.size?'暂时没有收藏。点阵容页右上角的星标即可收藏。':'没有匹配的阵容，试试减少筛选条件。')+'<button class="outline" data-clear>查看全部</button></div>'
+}
+function filters(open){
+ $('toggleFilters').setAttribute('aria-expanded',String(open));$('refine').hidden=!open
+}
+function restoreRoute(){
+ if(!originalE)return
+ for(const id of Object.keys(routesE)){
+   const p=eCurrent(by(id));if(p&&all[id]===cleanLine[id])activateE(+id,p.key,false,false)
+ }
+ originalE=false
+}
+function defaults(){clearEm();$('q').value='';path='全部';tierFilter='';part='';only=false;$('sort').value='default'}
+function refresh(){
+ restoreRoute();controls();listing();show();$('results').scrollTop=0;
+ if(isDetail&&!mobile.matches)syncBoard()
+}
+function itemRow(b){
+ return b.gear.map(([n,...items],i)=>'<div class="gear"><span>'+tile(n)+'<b>'+abbr(n)+'</b></span><div class="packs">'+items.map(x=>'<span title="'+x+'">'+tile(x)+'<span>'+x+'</span></span>').join('')+'</div></div>').join('')
+}
+function lockPanel(b){
+ const t=b.swap;
+ return '<div class="sectionHead" id="lockPanel"><h3>解锁条件</h3>'+(t?'<button data-task>看九级任务图</button>':'')+'</div>'+
+ '<dl class="locks">'+b.locks.map(([x,y])=>'<div><dt>'+x+'</dt><dd>'+y+'</dd></div>').join('')+'</dl>'+
+ (t?'<details class="simple"><summary>史密奇解锁用的 9 张牌</summary>'+units(t.list)+'<p>可开 '+t.traits.length+' 种　'+t.traits.join('、')+'。解锁后留 7 金币买史密奇，再换回主力。</p></details>':'')+
+ (b.id===9?'<a class="moreLink" href="./collab.html">查询本局的合奏组合</a>':'')
+}
+function detailFooter(b){
+ const s=b.s
+ return '<div class="sectionHead"><h3>可以转成</h3></div><div class="related">'+b.next.map(id=>'<button data-go="'+id+'" data-pivot>'+tile(by(id).gear[0][0])+by(id).name+'</button>').join('')+'</div>'+
+ '<details class="simple source"><summary>数据与来源</summary><p>'+(s?'原阵容分类「'+safeText(s.label)+'」，原榜评级 '+s.grade+'，'+dataStamp(b)+'。统计包含带转和不带转的对局。':'暂无同期独立数据，P 档仅供参考。')+'</p><div class="ref">'+link(statURL,'强度榜')+link(lockURL,'解锁总表')+b.links.map((u,i)=>link(u,/mobalytics|tftez/.test(u)?'云顶对照':'相关攻略 '+(i+1))).join('')+'</div></details>'
+}
+function ownedEmblem(b){
+ const p=eCurrent(b),opts=emOptions(b.id).sort((a,z)=>(emEvidence(z)?.min||0)-(emEvidence(a)?.min||0))
+ return '<div class="sectionHead"><h3>适配纹章 · '+opts.length+' 种</h3><button data-view="recipes">全部配方</button></div>'+
+ (p?emDescription(b,p):'<p class="micro">选一个方案，直接查看转职后的站位和羁绊。</p>')+
+ '<div class="planRows">'+opts.filter(x=>x!==p).map(x=>{
+ const s=emEvidence(x)
+ return '<button data-localem="'+x.key+'">'+emIcon(x.key)+'<span><b>'+emShort(x.key)+'转给'+x.holder+'</b><small>'+swapLine(x)+'</small></span><small>'+(s?s.t+'% 前四':'构筑参考')+'</small>'+icon('right')+'</button>'
+ }).join('')+'</div><p class="micro">仅模拟单个转职，按 19.2 方案计算。带转数据按阵容分类统计，不限定具体携带者。</p>'
+}
+function swapLine(p){return p.out.length?'下 '+p.out.map(abbr).join('、')+'，上 '+p.add.map(abbr).join('、'):'直接佩戴，无需换人'}
+function emDescription(b,p){
+ const e=emDb[p.key],d=dropGear(by(b.id),p)
+ return '<div class="featureCard"><div class="between"><b>'+emShort(p.key)+'转给'+p.holder+'</b><span class="recipe">'+miniRecipe(e)+'</span></div><p class="gain">'+swapLine(p)+'</p><p>'+p.note+'</p><p class="micro">'+(d?'腾出「'+d+'」的装备格。':'预留一个装备格。')+e.tip+'</p>'+emStats(p)+'<div class="emActions"><button data-detail="board" class="apply">看联动站位</button><button data-localem="">撤下纹章</button></div></div>'
+}
+function tabBody(b){
+ const p=eCurrent(b)
+ if(panel==='board')return tactical(b)
+ if(panel==='traits')return stageSwitch(b)+'<div id="syPanel">'+traitsPanel(b)+'</div>'
+ if(panel==='gear')return '<div class="sectionHead"><h3>出装优先级</h3><small>从上到下分配</small></div><div class="equip">'+itemRow(b)+'</div><div class="sectionHead"><h3>开局散件</h3></div><div class="items">'+[...b.parts].map(a=>emIc(({剑:1001,弓:1002,棒:1003,泪:1004,拳:1009,肉:1007})[a])+parts[a]).join('')+'</div><div class="sectionHead"><h3>装备过渡</h3></div><p>'+b.early+'</p>'+(p&&!originalE?'<p class="micro">'+p.note+'</p>':'')+'<p class="micro">前排先做一件能稳血的坦装。装备不够时先保主C的启动和输出。</p>'
+ if(panel==='augment')return augPanel(b)
+ if(panel==='flow')return lockPanel(b)+'<div class="sectionHead"><h3>运营路线</h3></div><dl class="steps">'+[['开局',b.early],['搜牌',b.mid],['调整',b.tips]].map(([n,x])=>'<div><dt>'+n+'</dt><dd>'+x+'</dd></div>').join('')+'</dl>'+(reasons[b.id]?'<p class="tip">'+reasons[b.id]+'</p>':'')+detailFooter(b)
+ return ownedEmblem(b)
+}
+function stageSwitch(b){
+ const f=all[b.id].steps[stInfo(b).at]
+ return '<div class="stageSwitch"><b>当前人口</b><select id="stagePick" aria-label="切换羁绊阶段">'+all[b.id].steps.map((s,i)=>'<option value="'+i+'" '+(s===f?'selected':'')+'>'+parseInt(s.label)+' 人口 · '+stamp(s,b)+'</option>').join('')+'</select></div>'
+}
+function summaryTraits(b,f){
+ const cur=traitsAt(b,f),shownTraits=cur.active.length?cur.active:cur.near
+ return '<div class="sectionHead"><h3>当前羁绊</h3><button data-detail="traits">查看说明</button></div><div class="syPills">'+shownTraits.map(y=>traitPill(y,'',stInfo(b).selected)).join('')+'</div>'
+}
+function tactical(b){
+ const p=all[b.id],{at,flip,selected}=stInfo(b),f=p.steps[at],lv=parseInt(f.label),view=stamp(f,b),before=p.steps[at-1]?.board||{},prev=Object.values(before),now=Object.values(f.board);
+ const inc=now.filter(x=>!prev.includes(x)),out=prev.filter(x=>!now.includes(x));
+ const levels=[...new Set(p.steps.map(x=>parseInt(x.label)))],same=p.steps.filter(x=>parseInt(x.label)===lv);
+ const levelsHtml=levels.map(l=>{let main=b.slots===l,more=p.steps.filter(x=>parseInt(x.label)===l).length>1;return '<button class="'+(main?'main ':'')+(more?'hasMore':'')+'" aria-pressed="'+(l===lv)+'" data-level="'+l+'" aria-label="'+l+' 人口'+(main?'成型':'')+(more?'，多张站位':'')+'">'+l+'</button>'}).join('');
+ const modes=same.length>1?'<div class="phaseOptions">'+same.map(s=>'<button data-frame="'+p.steps.indexOf(s)+'" aria-pressed="'+(s===f)+'">'+(stamp(s,b)==='单顶'?'吸血鬼单顶':s.label==='9解锁'?'开史密奇':s.label.endsWith('任务')?'解锁任务':s.label.endsWith('解锁')?'临时解锁':s.label.endsWith('过渡')?'过渡图':s.label==b.slots?'成型图':'作战图')+'</button>').join('')+'<span>先做任务，再切回作战图</span></div>':'';
+ let cells='',peek='';
+ for(let r=1;r<=4;r++)for(let c=1;c<=7;c++){
+  let coord=r*10+(flip?8-c:c),n=f.board[coord],sty='grid-area:'+r+' / '+(c*2-(r%2))+' / span 1 / span 2';
+  if(!n){cells+='<div class="cell r'+r+'" aria-hidden="true" style="'+sty+'"></div>';continue}
+  const t=n+' · '+costs[n]+' 费 · 第 '+r+' 排第 '+c+' 格 · '+unitSpecial(b,n,lv)+(f.em?.holder===n?' · '+f.em.key+'转职':'');
+  if(selected===n)peek=t+' · '+traitsAt(b,f).list.filter(x=>x.units.includes(n)).map(x=>x.key).join(' / ');
+  cells+='<button type="button" class="cell placed r'+r+' c'+costs[n]+'" data-person="'+n+'" title="'+t+'" aria-label="'+t+'" aria-pressed="'+(selected===n)+'" style="'+sty+'">'+tile(n,'face')+'<span class="pieceName'+(abbr(n).length>3?' long':'')+'">'+abbr(n)+'</span>'+mark(b,n)+badgeE(f,n)+'</button>';
+ }
+ const cur=traitsAt(b,f),e=eCurrent(b),isMain=f.label===String(b.slots),late=view==='加人口'
+ const delta=(inc.length?'<span><b>上</b>'+inc.map(abbr).join('、')+'</span>':'')+(out.length?'<span class="out"><b>下</b>'+out.map(abbr).join('、')+'</span>':'')
+ const text=late?'可选补强':f.label.endsWith('解锁')?'解锁任务':f.label.endsWith('单顶')?'临时单顶':view
+ const mainNote=isMain?(e&&!originalE?planStanding(b,e):p.plan):f.msg
+ return '<div class="stageTop"><div class="together"><h3>'+lv+' 人口</h3><span class="stageBadge">'+text+'</span></div><div class="together"><button data-board-action="flip" '+press(flip)+'>'+icon('flip')+'换边</button><button data-board-action="last" '+press(isMain)+'>成型</button></div></div>'+
+ '<div class="lvs" role="group" aria-label="选择人口">'+levelsHtml+'</div>'+modes+
+ '<div class="battleLayout"><div class="plane"><div class="damark">敌方</div><div class="battlefield" aria-label="四排七列站位">'+cells+'</div><div class="legend"><span><b>C</b> 主输出</span><span><b>T</b> 主坦</span>'+(roleC[b.id]?'<span><b>副</b> 副输出</span>':'')+'<span class="touchHint">点头像看详情</span></div></div>'+
+ '<div class="boardAside">'+(peek?'<div class="peek">'+peek+'</div>':'')+
+ (f.label==='9解锁'?'<div class="taskHint">史密奇任务　'+cur.on.length+' / 9</div>':'')+
+ (e&&!originalE?emAt(b,f):'')+
+ '<div class="moveNote"><div class="between"><b>'+(isMain?'成型对位':'这步怎么走')+'</b><button data-detail="flow">'+icon('lock')+'解锁</button></div><p>'+mainNote+'</p>'+
+ (isMain?'<details class="moveMore"><summary>上一步怎么换</summary><div class="delta">'+delta+'</div><p>'+f.msg+'</p></details>':(at&&delta?'<div class="delta">'+delta+'</div>':''))+'</div>'+
+ '<div class="stepNav"><button data-frame="'+(at-1)+'" '+(at===0?'disabled':'')+'>'+icon('back')+'上一步</button><button data-frame="'+(at+1)+'" '+(at===p.steps.length-1?'disabled':'')+'>下一步'+icon('right')+'</button></div></div></div>'+
+ summaryTraits(b,f)+'<details class="simple"><summary>本阶段棋子与费用</summary>'+units(now)+'</details>'+
+ (b.id===9?'<a class="moreLink" href="./collab.html">按本局合奏查过渡</a>':'')
+}
+function show(){
+ const box=$('detail')
+ if(!shown.length){box.innerHTML='<div class="none">没有匹配结果，请调整筛选。</div>';return}
+ const b=activeRoster(by(choice)),e=eCurrent(b),saved=favorites.has(choice),s=b.s
+ const userButton='<button id="star" aria-label="'+(saved?'取消收藏':'收藏阵容')+'" '+press(saved)+'>'+icon('star')+'</button><button id="copyLink" aria-label="分享阵容">'+icon('share')+'</button>'
+ const variant=e&&!originalE?emEvidence(e):null
+ const nums=e&&!originalE?(variant?'<span>带转前四 <b>'+variant.t+'%</b></span><span>登顶 <b>'+variant.w+'%</b></span><span>样本 ≥'+variant.min+'</span>':'<span>带转方案 · 暂无独立统计</span>'):s?'<span>前四 <b>'+s.top+'</b></span><span>登顶 <b>'+s.win+'</b></span><span>均排 <b>'+s.avg+'</b></span>':'<span>暂无独立统计</span>'
+ const tabs=Object.entries(sections).map(([id,label])=>flag('detail',id,label,id===panel)).join('')
+ box.innerHTML='<div class="detailHead"><div class="headline"><button class="mobileOnly" id="back" aria-label="返回列表">'+icon('back')+'</button>'+tile(b.gear[0][0],'profile')+'<h1>'+b.name+'</h1>'+tag(b)+'<div class="toolBtns">'+userButton+'</div></div>'+
+ '<div class="dataStrip"><span>'+groupName(b)+'</span>'+nums+'</div>'+
+ '<nav class="sectionNav" aria-label="阵容详情">'+tabs+'</nav></div>'+
+ '<div id="panelBody">'+(panel==='board'?'<div class="when"><b>开局</b><span>'+b.entry+'</span></div>':'')+
+ (e&&panel!=='emblem'?'<div class="ribbon">'+emIcon(e.key)+'<button data-detail="emblem">'+emShort(e.key)+'转 · '+(originalE?'查看原阵':e.holder)+'</button><button data-comparem>'+(originalE?'切回转职':'原阵对照')+'</button><button data-localem="" aria-label="撤下纹章">'+icon('close')+'</button></div>':'')+
+ '<div id="tabContent">'+tabBody(b)+'</div></div>'
+}
+function redrawTab(){
+ $('tabContent').innerHTML=tabBody(activeRoster(by(choice)))
+}
+function beginDetail(){
+ $('detail').scrollTop=0
+ if(mobile.matches)window.scrollTo(0,0)
+}
+function selectPanel(k){
+ panel=k;show();beginDetail();syncBoard()
+}
+function setBoard(d){
+ const b=by(choice),conf=stInfo(b),steps=all[choice].steps
+ if(d.level!==undefined){const n=Number(d.level);if(n!==parseInt(steps[conf.at].label))conf.at=steps.findIndex(s=>parseInt(s.label)===n)}
+ if(d.frame!==undefined)conf.at=Math.max(0,Math.min(steps.length-1,Number(d.frame)))
+ if(d.boardAction==='flip')conf.flip=!conf.flip
+ if(d.boardAction==='last')conf.at=steps.findIndex(s=>s.label===String(b.slots))
+ conf.selected=d.person&&conf.selected!==d.person?d.person:''
+ const prefs=bandPrefs(b);prefs.focus='';prefs.waiting=false;prefs.config=false
+ redrawTab()
+ if(!d.person&&d.boardAction!=='flip')beginDetail()
+ syncBoard()
+}
+function changeEm(k){
+ const b=by(choice)
+ if(filterEm&&filterEm!==k){defaults();controls();listing()}
+ originalE=false;activateE(choice,k)
+ panel='board';show();beginDetail();syncBoard()
+}
+function switchEm(){
+ const b=by(choice),p=eCurrent(b);if(!p)return
+ originalE=!originalE;activateE(choice,p.key,originalE,false);show();syncBoard()
+}
+function recipes(){
+ const base=trayE||'1008',group=Object.values(emDb).filter(x=>x.a===base)
+ const menu=orderE.map(g=>flag('etray',g,(g==='0'?'':emIc(g))+modesE[g],g===base)).join('')
+ const selected=group.find(x=>x.key===openEm)
+ const emRows=group.map(x=>'<button data-recipe="'+x.key+'" '+press(x===selected)+'>'+emIcon(x.key)+'<span><b>'+emShort(x.key)+'</b><small>'+(x.a==='0'?byTitle(x.key):partsE[x.c])+'</small></span></button>').join('')
+ const choices=selected?emList(selected.key).sort((a,b)=>Number(b.id===leadE[selected.key])-Number(a.id===leadE[selected.key])||(emEvidence(b)?.min||0)-(emEvidence(a)?.min||0)):[]
+ const chosen=selected?'<div class="between"><h3>'+emIcon(selected.key)+emShort(selected.key)+' · '+choices.length+' 套</h3><span class="recipe">'+miniRecipe(selected)+'</span></div><p>'+selected.tip+'</p><div class="micro">'+(selected.n?'跨阵容共 '+selected.n.toLocaleString('en-US')+' 条 · 前四 '+selected.top+'% · 登顶 '+selected.win+'%':'未取得有效样本，仅展示模拟构筑')+'</div>':'<h3>优先考虑</h3>'
+ const content=selected?choices.map(p=>{const s=emEvidence(p);return '<button data-fastem="'+p.key+'" data-eid="'+p.id+'">'+tile(by(p.id).gear[0][0])+'<span><b>'+by(p.id).name+'</b><small>给'+p.holder+' · '+swapLine(p)+'</small></span><small>'+(s?s.t+'% 前四':'参考')+'</small>'+icon('right')+'</button>'}).join(''):
+ emFeatures[base].map(([key,id,note])=>{
+  const s=emDb[key].stats[id]
+  return '<button data-fastem="'+key+'" data-eid="'+id+'">'+tile(by(id).gear[0][0])+'<span><b>'+by(id).name+' · '+emShort(key)+'转</b><small>'+note+'</small></span><small>'+(s?s.t+'% 前四':'参考')+'</small>'+icon('right')+'</button>'
+ }).join('')
+ $('emStart').innerHTML='<div class="recipeTabs">'+menu+'</div><div class="recipeGrid">'+emRows+'</div><div id="recipeCard" class="featureCard">'+chosen+'<div class="planRows">'+content+'</div><p class="micro">按阵容与纹章同时出现统计，携带者不限。点阵容查看带转站位。</p></div>'+emOpeningGuide()
+}
+function setScene(){
+ setVisible('lineups',currentPage==='library')
+ setVisible('ranking',currentPage==='ranking')
+ setVisible('recipes',currentPage==='recipes')
+ document.body.classList.toggle('viewing',isDetail&&mobile.matches)
+ document.body.classList.toggle('inLibrary',currentPage==='library')
+ document.querySelectorAll('[data-view]').forEach(t=>{
+  if(t.dataset.view===currentPage)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')
+ })
+ if(currentPage==='recipes')recipes()
+}
+function changePage(page,replace=false){
+ if(!pages.includes(page))return;
+ restoreRoute();currentPage=page;isDetail=false;setScene();window.scrollTo(0,0);
+ if(!replace)history.pushState({view:page},'',page==='library'?'./':'./?view='+page)
+}
+function chooseFromEm(key,id){
+ defaults();filterEm=key;
+ for(let p of emList(key))activateE(p.id,key)
+ choice=+id;controls();listing();go(+id)
+}
+function go(id,reset=false,fromUrl=false){
+ if(!by(id))return
+ restoreRoute()
+ if(!isDetail){previousY=window.scrollY}
+ if(!fromUrl&&(reset||!shown.some(b=>b.id===id)))defaults()
+ currentPage='library';isDetail=true;choice=id;panel='board'
+ if(fromUrl&&sections[new URL(location.href).searchParams.get('tab')])panel=new URL(location.href).searchParams.get('tab')
+ filters(false);setScene();controls();listing();show();beginDetail()
+ if(!fromUrl)routeTo(id)
+ if(!mobile.matches)window.scrollTo(0,0)
+ const el=$('results').querySelector('.chosen')
+ if(el&&!mobile.matches){
+  const r=el.getBoundingClientRect(),p=$('results').getBoundingClientRect()
+  if(r.bottom>p.bottom||r.top<p.top)$('results').scrollTop+=r.top-p.top-5
+ }
 }
 function routeTo(id,replace=false){
- const url=new URL('./',location.href);url.searchParams.set('comp',id);
- const t=stInfo(by(id));url.searchParams.set('stage',all[id].steps[t.at].label);
- const e=eCurrent(by(id));if(e&&!originalE)url.searchParams.set('emblem',e.key);
+ const url=new URL('./',location.href),st=stInfo(by(id))
+ url.searchParams.set('comp',id);url.searchParams.set('stage',all[id].steps[st.at].label)
+ if(panel!=='board')url.searchParams.set('tab',panel)
+ const e=eCurrent(by(id));if(e&&!originalE)url.searchParams.set('emblem',e.key)
  const method=replace||history.state?.board?'replaceState':'pushState'
  history[method]({board:true,back:method==='pushState'||!!history.state?.back},'',url)
 }
-function syncBoard(){if(history.state?.board||document.body.classList.contains('viewing'))routeTo(choice,true)}
-async function shareBoard(){
- routeTo(choice,true);
- const txt=location.href,caption=by(choice).name+' · '+all[choice].steps[stInfo(by(choice)).at].label+' 人口';
- try{if(navigator.share){await navigator.share({title:caption,url:txt});return}
- await navigator.clipboard.writeText(txt);$('copyLink').textContent='已复制';setTimeout(()=>{if($('copyLink'))$('copyLink').textContent='分享'},2000)}
- catch(e){if(e.name!=='AbortError')window.prompt('复制阵容链接',txt)}
+function syncBoard(){if(isDetail||history.state?.board)routeTo(choice,true)}
+function fromAddress(){
+ restoreRoute();
+ const u=new URL(location.href),raw=u.searchParams.get('comp'),v=u.searchParams.get('view')
+ if(raw!==null&&/^\d+$/.test(raw)&&by(+raw)){
+  if(!shown.some(b=>b.id===+raw))defaults()
+  const id=+raw,em=u.searchParams.get('emblem')
+  restoreRoute();activateE(id,byEm(em,id)?em:'')
+  const at=all[id].steps.findIndex(f=>f.label===u.searchParams.get('stage'))
+  if(at>=0)stInfo(by(id)).at=at
+  go(id,false,true);return
+ }
+ isDetail=false;currentPage=pages.includes(v)?v:'library';setScene();listing();show()
 }
-window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.has('comp'))fromAddress();else{document.body.classList.remove('viewing');window.scrollTo(0,previousY);listing()}})
+function returnList(){
+ if(history.state?.board&&history.state?.back){history.back();return}
+ history.replaceState(null,'','./');fromAddress();window.scrollTo(0,previousY)
+}
+window.addEventListener('popstate',()=>{fromAddress();if(!isDetail)requestAnimationFrame(()=>window.scrollTo(0,previousY))})
+async function shareBoard(){
+ routeTo(choice,true)
+ const url=location.href,title=by(choice).name+' · '+all[choice].steps[stInfo(by(choice)).at].label+' 人口'
+ try{
+  if(navigator.share)await navigator.share({title,url})
+  else {await navigator.clipboard.writeText(url);textNotice('阵容链接已复制')}
+ }catch(e){if(e.name!=='AbortError')window.prompt('复制阵容链接',url)}
+}
+function freshPage(){const y=$('detail').scrollTop,scroll=$('results').scrollTop;listing();show();$('detail').scrollTop=y;$('results').scrollTop=scroll}
+function toggleEmFilter(key){
+ clearEm();filterEm=key
+ if(key)for(let p of emList(key))activateE(p.id,key)
+ if(key&&$('sort').value==='avg')$('sort').value='default'
+ choice=-1;refresh()
+}
 document.addEventListener('click',e=>{
- const target=e.target.closest('button');if(!target)return;
- if(target.id==='getLatest')updateFeed();
- if(target.id==='copyLink')shareBoard();
- if(target.id==='powerToggle'){const p=$('moreRanks');p.hidden=!p.hidden;target.setAttribute('aria-expanded',String(!p.hidden));target.textContent=p.hidden?'查看全榜':'收起榜单'}
- if(target.dataset.rank){rankSort=target.dataset.rank;document.querySelectorAll('[data-rank]').forEach(t=>t.setAttribute('aria-pressed',String(t===target)));drawRanks()}
- if(target.id==='gearCtrl'){const el=$('emLocal');el.classList.toggle('hideExtra');target.setAttribute('aria-expanded',String(!el.classList.contains('hideExtra')))}
- if(target.id==='toTop'){window.scrollTo({top:0,behavior:'smooth'})}
- if(target.id==='jumpList')document.querySelector('.layout').scrollIntoView({behavior:'smooth'})
- if(['level','frame','boardAction','localem','comparem'].some(k=>target.dataset[k]!==undefined))syncBoard()
+ const el=e.target.closest('button');if(!el)return;const d=el.dataset
+ if(d.view)return changePage(d.view)
+ if(d.rank){
+  rankSort=d.rank;document.querySelectorAll('[data-rank]').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));drawRanks();return
+ }
+ if(d.etray!==undefined){trayE=d.etray;openEm='';recipes();return}
+ if(d.recipe!==undefined){openEm=openEm===d.recipe?'':d.recipe;recipes();return}
+ if(d.fastem!==undefined)return chooseFromEm(d.fastem,+d.eid)
+ if(d.go!==undefined)return go(+d.go,d.pivot!==undefined)
+ if(d.detail)return selectPanel(d.detail)
+ if(d.task!==undefined){panel='board';stInfo(by(choice)).at=all[choice].steps.findIndex(s=>s.label==='9解锁');if(stInfo(by(choice)).at<0)stInfo(by(choice)).at=0;show();beginDetail();syncBoard();return}
+ if(d.localem!==undefined)return changeEm(d.localem)
+ if(d.comparem!==undefined)return switchEm()
+ if(d.trait!==undefined&&panel==='board'){const p=bandPrefs(by(choice));p.expanded=false;p.focus=d.trait;return selectPanel('traits')}
+ if(d.trait!==undefined||d.syAction!==undefined)return changeTrait(d,el)
+ if(d.level!==undefined||d.frame!==undefined||d.person||d.boardAction)return setBoard(d)
+ if(el.id==='back')return returnList()
+ if(el.id==='getLatest')return updateFeed()
+ if(el.id==='copyLink')return shareBoard()
+ if(el.id==='guide')return $('dataDialog').showModal()
+ if(el.id==='closeNotes')return $('dataDialog').close()
+ if(el.id==='toggleFilters')return filters($('refine').hidden)
+ if(el.id==='finishFilters')return filters(false)
+ if(el.id==='star'){
+  if(favorites.has(choice))favorites.delete(choice);else favorites.add(choice)
+  try{localStorage.setItem(saveKey,JSON.stringify([...favorites]))}catch{}
+  if(only&&!favorites.has(choice))only=false
+  const dy=$('detail').scrollTop,ly=$('results').scrollTop;controls();listing();show();$('detail').scrollTop=dy;$('results').scrollTop=ly;return
+ }
+ if(d.path!==undefined)path=d.path
+ else if(d.part!==undefined)part=part===d.part?'':d.part
+ else if(d.tier!==undefined)tierFilter=tierFilter===d.tier?'':d.tier
+ else if(d.unfilter!==undefined){part='';tierFilter='';return toggleEmFilter('')}
+ else if(el.id==='favs')only=!only
+ else if(el.id==='reset'||d.clear!==undefined){defaults();filters(false);choice=firstPick()}
+ else return
+ refresh()
 })
-document.addEventListener('change',e=>{if(e.target.id==='emPer')syncBoard()})
-let initRank={"version":"19.2","season":19,"samples":136278,"rows":[{"label":"爵士天使","grade":"B","avg":"4.48","use":"1.29","win":"11.8%","top":"50.1%"},{"label":"赌艾希","grade":"S","avg":"4.21","use":"1.14","win":"13.8%","top":"55.7%"},{"label":"6护卫","grade":"A","avg":"4.30","use":"1.10","win":"13.4%","top":"54.6%"},{"label":"永恩亚索","grade":"B","avg":"4.53","use":"0.87","win":"8.6%","top":"50.7%"},{"label":"五杀摇滚","grade":"A","avg":"4.31","use":"0.72","win":"16.3%","top":"53.1%"},{"label":"离子火花","grade":"B","avg":"4.40","use":"0.51","win":"10.7%","top":"51.6%"},{"label":"爵士金克丝","grade":"C","avg":"4.76","use":"0.35","win":"8.1%","top":"44.4%"},{"label":"高能流行","grade":"C","avg":"4.79","use":"0.27","win":"12.9%","top":"42.6%"},{"label":"主宰花射","grade":"D","avg":"4.93","use":"0.27","win":"7.2%","top":"41.4%"},{"label":"琴女17","grade":"S","avg":"3.88","use":"0.17","win":"40.8%","top":"57.4%"},{"label":"心之钢","grade":"D","avg":"4.95","use":"0.16","win":"10.9%","top":"42.0%"},{"label":"编舞永恩","grade":"D","avg":"4.88","use":"0.15","win":"13.9%","top":"42.1%"},{"label":"真实伤害","grade":"D","avg":"5.00","use":"0.07","win":"11.8%","top":"40.5%"},{"label":"国风95","grade":"B","avg":"4.40","use":"0.06","win":"12.8%","top":"50.5%"},{"label":"他是电 他是光","grade":"D","avg":"4.94","use":"0.05","win":"9.3%","top":"41.6%"},{"label":"赌死歌","grade":"D","avg":"4.96","use":"0.04","win":"4.5%","top":"44.0%"},{"label":"天才玛尔扎哈","grade":"D","avg":"5.15","use":"0.04","win":"4.9%","top":"36.3%"},{"label":"编舞阿狸","grade":"D","avg":"5.58","use":"0.03","win":"7.6%","top":"28.8%"},{"label":"泽丽95","grade":"D","avg":"4.89","use":"0.02","win":"14.2%","top":"41.4%"},{"label":"古典乐烬","grade":"D","avg":"5.17","use":"0.02","win":"7.2%","top":"37.6%"},{"label":"赌妮蔻","grade":"D","avg":"5.55","use":"0.02","win":"3.8%","top":"30.3%"},{"label":"举高点，提伯斯！我看不到舞台","grade":"D","avg":"5.05","use":"0.01","win":"5.9%","top":"37.5%"},{"label":"摇滚VN","grade":"D","avg":"5.31","use":"0.01","win":"2.0%","top":"33.6%"},{"label":"救生员值班中","grade":"D","avg":"5.41","use":"0.01","win":"3.4%","top":"29.7%"},{"label":"赌德莱文","grade":"D","avg":"6.00","use":"0.01","win":"4.7%","top":"18.6%"},{"label":"狂斧渐强音","grade":"D","avg":"5.06","use":"0.00","win":"2.0%","top":"42.0%"}],"checked":"2026-12-23T08:47:27.281Z","source":"https://www.dataj.cc/comp"};
-try{const h=JSON.parse(localStorage.getItem('jcc-current-snapshot'));if(h?.checked>initRank.checked)useFeed(h)}catch{}
+$('q').addEventListener('input',refresh)
+$('sort').addEventListener('change',()=>{choice=-1;refresh()})
+$('emPick').addEventListener('change',e=>toggleEmFilter(e.target.value))
+document.addEventListener('change',e=>{if(e.target.id==='stagePick')setBoard({frame:e.target.value})})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||$('dataDialog').open)return
+ if(!$('refine').hidden)filters(false);else if(mobile.matches&&isDetail)returnList()
+})
+mobile.addEventListener('change',()=>{setScene();listing();show()})
+const firstPick=()=>roster.filter(b=>b.s&&Number(b.s.use)>=.2).sort(powerSort)[0]?.id??18
+try{const cached=JSON.parse(localStorage.getItem('jcc-current-snapshot'));if(cached?.checked>initRank.checked)useFeed(cached)}catch{}
 if(!latestFeed)useFeed(initRank)
-choice=roster.filter(b=>b.s&&Number(b.s.use)>=0.2).sort(powerSort)[0]?.id??18;
-refresh();fromAddress();updateFeed()
+choice=firstPick();trayE='1008';refresh();fromAddress();updateFeed()
 let lastFetch=Date.now()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastFetch>600000){lastFetch=Date.now();updateFeed()}})
 setInterval(()=>{if(!document.hidden){lastFetch=Date.now();updateFeed()}},1800000)

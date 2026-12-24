@@ -7,7 +7,7 @@ for(const f of ['current.js','guide.js'])new Function(read(f))
 const css=read('guide.css'),list=[...css.matchAll(/url\("([.a-zA-Z0-9\/-]+)"\)/g)]
 assert.equal(list.length,236)
 for(let [,p]of list)assert(fs.statSync(new URL(p,site)).size>32)
-for(let p of ['index.html','collab.html','guide.js','current.js','guide.css','mobile.css','app.webmanifest','icon.svg']){
+for(let p of ['index.html','collab.html','guide.js','current.js','guide.css','layout.css','mobile.css','app.webmanifest','icon.svg']){
  let s=read(p)
  assert(!/(?:src=|href=|url\()["']\/|\/Users\/|127\.0\.0\.1|localhost:|chatgpt\.site|\.openai\/hosting|file:\/\//.test(s),p)
 }

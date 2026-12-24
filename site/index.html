@@ -1,34 +1,60 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b101b"><meta name="description" content="国服金铲铲之战阵容强度榜、逐级站位、转职和解锁攻略。"><link rel="icon" href="./icon.svg"><link rel="manifest" href="./app.webmanifest">
-<title>金铲铲之战 · 阵容速查</title>
-<link rel="stylesheet" href="./guide.css">
-<link rel="stylesheet" href="./mobile.css">
+<title>阵容速查 · 金铲铲之战</title>
+<link rel="stylesheet" href="./guide.css?v=2">
+<link rel="stylesheet" href="./layout.css?v=2">
+<link rel="stylesheet" href="./mobile.css?v=2">
 </head>
 <body>
+<header class="topbar"><div class="topin">
+<a class="brand" href="./"><img src="./icon.svg" alt="" width="32" height="32"><strong>阵容速查</strong><span class="version" id="dynVersion">国服 19.2</span></a>
+<nav class="mainNav" aria-label="主导航"><button data-view="library">阵容库</button><button data-view="ranking">强度榜</button><button data-view="recipes">转职表</button><a href="./collab.html">合奏速查</a></nav>
+<button class="toptool" id="guide"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>数据说明</button>
+</div></header>
 <main>
-<header><div class="mast"><div class="brand"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span>金铲铲之战 <span id="dynVersion">国服 19.2</span></div><h1>阵容速查</h1></div><nav><a href="./collab.html">合奏速查</a><button id="guide">数据说明</button></nav></header>
-<section class="power" id="power"><div class="powerHd"><h2>版本强度 <span id="liveTag">S19 · 19.2</span></h2><button id="powerToggle" aria-expanded="false">查看全榜</button></div>
-<div id="shortlist" aria-label="常见阵容推荐"></div>
-<div class="rankMeta"><span id="countInfo"></span><div><span id="checkInfo"></span> <button id="getLatest">刷新</button></div></div>
-<p id="freshNotice" hidden></p>
-<div id="moreRanks" hidden><p class="micro">榜单按当前样本推荐。点带头像的阵容看打法，首页优先展示出场率原值 ≥ 0.20 的三套。低频阵容和高费成型局的胜率波动较大。</p>
-<div class="rankControl"><button data-rank="score" aria-pressed="true">综合</button><button data-rank="top">前四率</button><button data-rank="win">登顶率</button><button data-rank="avg">均排</button></div>
-<div class="powerRow head"><span>评级</span><span>阵容</span><span>前四</span><span>登顶</span><span>均排</span></div><div id="trendList"></div><p class="micro"><a href="https://www.dataj.cc/comp" rel="noopener" target="_blank">金铲铲大数据</a> · 显示最近通过校验的结果</p></div></section>
-<div class="browseTitle"><h2>按开局选阵容</h2><span id="editionHint">站位与转职 · 19.2</span></div>
-<section id="emStart" aria-label="开局有铲或锅"></section><div class="layout" id="lineups"><aside>
-<div class="form">
-<div class="emPicker"><select id="emPick" aria-label="我有哪种转职"></select><button data-open-em>配方表</button></div><div id="emFilterHelp"></div><div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索阵容、羁绊、棋子、装备或海克斯" placeholder="搜羁绊、棋子、装备或海克斯" autocomplete="off"><button id="reset">重置</button></div>
-<div class="filters" id="path"></div><div class="filters" id="parts"></div>
-<div class="bar"><span id="total" aria-live="polite"></span><button id="favs" aria-pressed="false">☆ 只看收藏</button><select aria-label="排序方式" id="sort"><option value="default">按推荐顺序</option><option value="top">前四率优先</option><option value="win">登顶率优先</option><option value="avg">平均名次优先</option><option value="lv">搜牌等级从低到高</option></select></div>
+<div id="freshNotice" role="status" hidden></div>
+<div class="workspace" id="lineups">
+ <aside aria-label="阵容选择">
+  <div class="finder">
+   <div class="findRow">
+    <label class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" aria-label="搜索阵容、英雄、装备、羁绊或海克斯" placeholder="搜阵容、棋子、装备" autocomplete="off"></label>
+    <button id="toggleFilters" aria-expanded="false" aria-controls="refine"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>筛选<span id="dots"></span></button>
+   </div>
+   <div class="kinds" id="path"></div>
+   <div id="refine" hidden>
+    <div class="filterLine"><b>分档</b><div id="tierFlags"></div></div>
+    <div class="filterLine"><b>散件</b><div id="parts"></div></div>
+    <label class="filterLine"><b>纹章</b><select id="emPick" aria-label="我有哪种转职"></select></label>
+    <div class="between"><button id="reset">清空筛选</button><button id="finishFilters" class="apply">查看结果</button></div>
+   </div>
+   <div id="chips" hidden></div>
+   <div class="sortbar"><span id="total" aria-live="polite"></span>
+    <div><button id="favs" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.75 14.9 8.6l6.5.95-4.7 4.58 1.1 6.45L12 17.54 6.2 20.58l1.1-6.45-4.7-4.58 6.5-.95Z"/></svg>收藏</button>
+    <select aria-label="排序方式" id="sort"><option value="default">推荐排序</option><option value="top">前四率优先</option><option value="win">登顶率优先</option><option value="avg">平均名次优先</option><option value="lv">搜牌等级</option></select></div>
+   </div>
+  </div>
+  <div id="results" class="results"></div>
+ </aside>
+ <article class="detail" id="detail"></article>
 </div>
-<div id="results" class="results"></div>
-</aside>
-<article class="detail" id="detail"></article>
-</div>
-<details id="notes" class="notes"><summary>分档、数据口径和参考来源　·　2026 年 12 月 23 日</summary>
+<section class="subPage" id="ranking" hidden>
+ <div class="pageHead"><div><h1>版本强度榜 <span id="liveTag"></span></h1><p><span id="countInfo"></span> · <span id="checkInfo"></span></p></div><button class="outline" id="getLatest">刷新</button></div>
+ <h2>高频阵容</h2><div id="shortlist"></div>
+ <div class="rankControl"><button data-rank="score" aria-pressed="true">综合</button><button data-rank="top">前四率</button><button data-rank="win">登顶率</button><button data-rank="avg">平均名次</button></div>
+ <div class="rankSheet"><div class="powerRow head"><span>评级</span><span>阵容</span><span>前四率</span><span>登顶率</span><span>均排</span></div><div id="trendList"></div></div>
+ <p class="micro">高频推荐优先选取出场率原值 ≥ 0.20 的前三套。点击带头像的行查看对应打法。样本较小的阵容波动较大。<a href="https://www.dataj.cc/comp" target="_blank" rel="noopener">查看数据源</a></p>
+</section>
+<section class="subPage" id="recipes" hidden>
+ <div class="pageHead"><div><h1>转职表</h1><p>按手里的散件或纹章找阵容，选择后查看换人和站位。</p></div><span class="version">S19 · 19.2</span></div>
+ <div id="emStart"></div>
+</section>
+</main>
+<dialog id="dataDialog" aria-labelledby="dataTitle"><div class="dialogTop"><h2 id="dataTitle">数据说明</h2><button id="closeNotes" aria-label="关闭说明"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p id="editionHint" class="micro"></p><details open id="notes" class="notes"><summary>分档、更新范围与参考来源</summary>
 <p><b>更新范围</b>　每日北京时间 09:00 计划检查公开榜单，任务可能稍有延迟。校验通过后更新版本、样本量、前四率、登顶率、平均名次和推荐排序。上游未更新时统计数值可能与前一天相同。空榜、结构异常或抓取失败时保留上次可用数据。页面标记的是核对时间。阵容站位、转职对照、合奏和解锁攻略以 S19 的 19.2 为基准，跨版本请以游戏提示为准。</p>
 <p><b>动态评级</b>　P0 需要前四率至少 53% 且平均名次不高于 4.35。P1 需要前四率至少 49% 且平均名次不高于 4.60。其余前四率至少 41% 或登顶率至少 10% 的阵容为 P2，其他为 P3。同档优先前四，同时考虑登顶率和均排。无独立数据的攻略沿用原参考档。新赛季不会套用旧卡组的统计。</p>
 <p><b>开局怎么用铲子和锅</b>　散件本身不保证优势。能立刻升档、换掉弱挂件，又不抢主C第一件关键装时，优先合成。相反，合完仍差人或要等五费时先留散件。金铲铲优先看乐队，金锅锅优先看职业。点纹章筛选方案，再点阵容看佩戴者和成型图。每次模拟一枚，不叠加多转。</p>
@@ -48,7 +74,6 @@
 <p>阵容门槛参考正式服攻略和版本公告。旧图鉴对扎克和琴女的计数有差异，本表按 7 级凑 5 人、10 级累计 20 次规划。若游戏内任务条与表格不同，优先看任务条。资料页会随补丁变化。</p>
 <p><a href="https://weibo.com/ttarticle/p/show?id=2309405376824011522574" target="_blank" rel="noopener">19.2 官方公告</a><a href="https://m.ali213.net/news/gl2612/1832401.html" target="_blank" rel="noopener">解锁任务总表</a><a href="https://www.dataj.cc/database/hero" target="_blank" rel="noopener">弈子图鉴</a><a href="https://www.dianjingfeng.com/gl/96457.html" target="_blank" rel="noopener">合奏运营</a><a href="https://shouyou.3dmgame.com/gl/645260.html" target="_blank" rel="noopener">扎克解锁</a><a href="https://jcc.aitft.com/jcc/meta" target="_blank" rel="noopener">高分段环境对照</a></p>
 </details>
-<footer>玩家整理 · 非官方攻略　|　收藏仅存于本机浏览器 <button id="toTop">回到顶部</button></footer>
-</main>
-<script src="./guide.js"></script>
-<script src="./current.js"></script></body></html>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="./guide.js?v=2"></script><script src="./current.js?v=2"></script></body></html>
