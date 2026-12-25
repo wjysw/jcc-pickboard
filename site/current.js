@@ -133,13 +133,13 @@ function lockPanel(b){
  const t=b.swap;
  return '<div class="sectionHead" id="lockPanel"><h3>解锁条件</h3>'+(t?'<button data-task>看九级任务图</button>':'')+'</div>'+
  '<dl class="locks">'+b.locks.map(([x,y])=>'<div><dt>'+x+'</dt><dd>'+y+'</dd></div>').join('')+'</dl>'+
- (t?'<details class="simple"><summary>史密奇解锁用的 9 张牌</summary>'+units(t.list)+'<p>可开 '+t.traits.length+' 种　'+t.traits.join('、')+'。解锁后留 7 金币买史密奇，再换回主力。</p></details>':'')+
+ (t?'<details class="simple"><summary>史密奇解锁用的 9 张牌</summary>'+units(t.list)+'<p>可开 '+t.traits.length+' 种　'+t.traits.join('、')+'。'+(t.after||'解锁后留 7 金币买史密奇，再换回主力。')+'</p></details>':'')+
  (b.id===9?'<a class="moreLink" href="./collab.html">查询本局的合奏组合</a>':'')
 }
 function detailFooter(b){
  const s=b.s
  return '<div class="sectionHead"><h3>可以转成</h3></div><div class="related">'+b.next.map(id=>'<button data-go="'+id+'" data-pivot>'+tile(by(id).gear[0][0])+by(id).name+'</button>').join('')+'</div>'+
- '<details class="simple source"><summary>数据与来源</summary><p>'+(s?'原阵容分类「'+safeText(s.label)+'」，原榜评级 '+s.grade+'，'+dataStamp(b)+'。统计包含带转和不带转的对局。':'暂无同期独立数据，P 档仅供参考。')+'</p><div class="ref">'+link(statURL,'强度榜')+link(lockURL,'解锁总表')+b.links.map((u,i)=>link(u,/mobalytics|tftez/.test(u)?'云顶对照':'相关攻略 '+(i+1))).join('')+'</div></details>'
+ '<details class="simple source"><summary>数据与来源</summary><p>'+(s?'原阵容分类「'+safeText(s.label)+'」，原榜评级 '+s.grade+'，'+dataStamp(b)+'。统计包含带转和不带转的对局。':'暂无同期独立数据，P 档仅供参考。')+'</p><div class="ref">'+link(statURL,'强度榜')+link(lockURL,'解锁总表')+b.links.map((u,i)=>link(u,/mobalytics|tftez|tftnotes/.test(u)?'云顶对照':/dataj.cc/.test(u)?'阵容数据':/weibo.com/.test(u)?'官方机制':'相关攻略 '+(i+1))).join('')+'</div></details>'
 }
 function ownedEmblem(b){
  const p=eCurrent(b),opts=emOptions(b.id).sort((a,z)=>(emEvidence(z)?.min||0)-(emEvidence(a)?.min||0))
@@ -159,7 +159,7 @@ function tabBody(b){
  const p=eCurrent(b)
  if(panel==='board')return tactical(b)
  if(panel==='traits')return stageSwitch(b)+'<div id="syPanel">'+traitsPanel(b)+'</div>'
- if(panel==='gear')return '<div class="sectionHead"><h3>出装优先级</h3><button data-detail="artifact">有神器怎么换 '+icon('right')+'</button></div><div class="equip">'+itemRow(b)+'</div><div class="sectionHead"><h3>开局散件</h3></div><div class="items">'+[...b.parts].map(a=>emIc(({剑:1001,弓:1002,棒:1003,泪:1004,拳:1009,肉:1007})[a])+parts[a]).join('')+'</div><div class="sectionHead"><h3>装备过渡</h3></div><p>'+b.early+'</p>'+(p&&!originalE?'<p class="micro">'+p.note+'</p>':'')+'<p class="micro">前排先做一件能稳血的坦装。装备不够时先保主C的启动和输出。</p>'
+ if(panel==='gear')return '<div class="sectionHead"><h3>出装优先级</h3><button data-detail="artifact">有神器怎么换 '+icon('right')+'</button></div><div class="equip">'+itemRow(b)+'</div>'+(b.id===0?'<p class="tip">八级先做天使和约里克的装备。九级史密奇吃剩余战士装，有饮血和保命装再换成双舞者。对面爆发高，泰坦可以换夜刃。</p>':'')+'<div class="sectionHead"><h3>开局散件</h3></div><div class="items">'+[...b.parts].map(a=>emIc(({剑:1001,弓:1002,棒:1003,泪:1004,拳:1009,肉:1007})[a])+parts[a]).join('')+'</div><div class="sectionHead"><h3>装备过渡</h3></div><p>'+b.early+'</p>'+(p&&!originalE?'<p class="micro">'+p.note+'</p>':'')+'<p class="micro">前排先做一件能稳血的坦装。装备不够时先保主C的启动和输出。</p>'
  if(panel==='artifact')return artifactPanel(b)
  if(panel==='augment')return augPanel(b)
  if(panel==='flow')return lockPanel(b)+'<div class="sectionHead"><h3>运营路线</h3></div><dl class="steps">'+[['开局',b.early],['搜牌',b.mid],['调整',b.tips]].map(([n,x])=>'<div><dt>'+n+'</dt><dd>'+x+'</dd></div>').join('')+'</dl>'+(reasons[b.id]?'<p class="tip">'+reasons[b.id]+'</p>':'')+detailFooter(b)
@@ -174,32 +174,32 @@ function summaryTraits(b,f){
  return '<div class="sectionHead"><h3>当前羁绊</h3><button data-detail="traits">查看说明</button></div><div class="syPills">'+shownTraits.map(y=>traitPill(y,'',stInfo(b).selected)).join('')+'</div>'
 }
 function tactical(b){
- const p=all[b.id],{at,flip,selected}=stInfo(b),f=p.steps[at],lv=parseInt(f.label),view=stamp(f,b),before=p.steps[at-1]?.board||{},prev=Object.values(before),now=Object.values(f.board);
+ const p=all[b.id],{at,flip,selected}=stInfo(b),f=p.steps[at],lv=parseInt(f.label),view=stamp(f,b),back=adjacentStep(p.steps,at,-1),forward=adjacentStep(p.steps,at,1),before=p.steps[back]?.board||{},prev=Object.values(before),now=Object.values(f.board);
  const inc=now.filter(x=>!prev.includes(x)),out=prev.filter(x=>!now.includes(x));
  const levels=[...new Set(p.steps.map(x=>parseInt(x.label)))],same=p.steps.filter(x=>parseInt(x.label)===lv);
  const levelsHtml=levels.map(l=>{let main=b.slots===l,more=p.steps.filter(x=>parseInt(x.label)===l).length>1;return '<button class="'+(main?'main ':'')+(more?'hasMore':'')+'" aria-pressed="'+(l===lv)+'" data-level="'+l+'" aria-label="'+l+' 人口'+(main?'成型':'')+(more?'，多张站位':'')+'">'+l+'</button>'}).join('');
- const modes=same.length>1?'<div class="phaseOptions">'+same.map(s=>'<button data-frame="'+p.steps.indexOf(s)+'" aria-pressed="'+(s===f)+'">'+(stamp(s,b)==='单顶'?'吸血鬼单顶':s.label==='9解锁'?'开史密奇':s.label.endsWith('任务')?'解锁任务':s.label.endsWith('解锁')?'临时解锁':s.label.endsWith('过渡')?'过渡图':s.label==b.slots?'成型图':'作战图')+'</button>').join('')+'<span>先做任务，再切回作战图</span></div>':'';
+ const modes=same.length>1?'<div class="phaseOptions'+(f.tab?' splitPaths':'')+'">'+same.map(s=>'<button data-frame="'+p.steps.indexOf(s)+'" aria-pressed="'+(s===f)+'">'+(s.tab||(stamp(s,b)==='单顶'?'吸血鬼单顶':s.label==='9解锁'?'开史密奇':s.label.endsWith('任务')?'解锁任务':s.label.endsWith('解锁')?'临时解锁':s.label.endsWith('过渡')?'过渡图':s.label==b.slots?'成型图':'作战图'))+'</button>').join('')+(f.tab?'':'<span>先做任务，再切回作战图</span>')+'</div>':'';
  let cells='',peek='';
  for(let r=1;r<=4;r++)for(let c=1;c<=7;c++){
   let coord=r*10+(flip?8-c:c),n=f.board[coord],sty='grid-area:'+r+' / '+(c*2-(r%2))+' / span 1 / span 2';
   if(!n){cells+='<div class="cell r'+r+'" aria-hidden="true" style="'+sty+'"></div>';continue}
   const t=n+' · '+costs[n]+' 费 · 第 '+r+' 排第 '+c+' 格 · '+unitSpecial(b,n,lv)+(f.em?.holder===n?' · '+f.em.key+'转职':'');
   if(selected===n)peek=t+' · '+traitsAt(b,f).list.filter(x=>x.units.includes(n)).map(x=>x.key).join(' / ');
-  cells+='<button type="button" class="cell placed r'+r+' c'+costs[n]+'" data-person="'+n+'" title="'+t+'" aria-label="'+t+'" aria-pressed="'+(selected===n)+'" style="'+sty+'">'+tile(n,'face')+'<span class="pieceName'+(abbr(n).length>3?' long':'')+'">'+abbr(n)+'</span>'+mark(b,n)+badgeE(f,n)+'</button>';
+  cells+='<button type="button" class="cell placed r'+r+' c'+costs[n]+'" data-person="'+n+'" title="'+t+'" aria-label="'+t+'" aria-pressed="'+(selected===n)+'" style="'+sty+'">'+tile(n,'face')+'<span class="pieceName'+(abbr(n).length>3?' long':'')+'">'+abbr(n)+'</span>'+mark(b,n,f)+badgeE(f,n)+'</button>';
  }
  const cur=traitsAt(b,f),e=eCurrent(b),isMain=f.label===String(b.slots),late=view==='加人口'
  const delta=(inc.length?'<span><b>上</b>'+inc.map(abbr).join('、')+'</span>':'')+(out.length?'<span class="out"><b>下</b>'+out.map(abbr).join('、')+'</span>':'')
- const text=late?'可选补强':f.label.endsWith('解锁')?'解锁任务':f.label.endsWith('单顶')?'临时单顶':view
+ const text=f.stageTitle|| (isMain?'成型':late?'可选补强':f.label.endsWith('解锁')?'解锁任务':f.label.endsWith('单顶')?'临时单顶':view)
  const mainNote=isMain?(e&&!originalE?planStanding(b,e):p.plan):f.msg
  return '<div class="stageTop"><div class="together"><h3>'+lv+' 人口</h3><span class="stageBadge">'+text+'</span></div><div class="together"><button data-board-action="flip" '+press(flip)+'>'+icon('flip')+'换边</button><button data-board-action="last" '+press(isMain)+'>成型</button></div></div>'+
  '<div class="lvs" role="group" aria-label="选择人口">'+levelsHtml+'</div>'+modes+
- '<div class="battleLayout"><div class="plane"><div class="damark">敌方</div><div class="battlefield" aria-label="四排七列站位">'+cells+'</div><div class="legend"><span><b>C</b> 主输出</span><span><b>T</b> 主坦</span>'+(roleC[b.id]?'<span><b>副</b> 副输出</span>':'')+'<span class="touchHint">点头像看详情</span></div></div>'+
+ '<div class="battleLayout"><div class="plane"><div class="damark">敌方</div><div class="battlefield" aria-label="四排七列站位">'+cells+'</div><div class="legend"><span><b>C</b> 主输出</span><span><b>T</b> 主坦</span>'+(roleC[b.id]&&now.includes(roleC[b.id])?'<span><b>副</b> 副输出</span>':'')+'<span class="touchHint">点头像看详情</span></div></div>'+
  '<div class="boardAside">'+(peek?'<div class="peek">'+peek+'</div>':'')+
- (f.label==='9解锁'?'<div class="taskHint">史密奇任务　'+cur.on.length+' / 9</div>':'')+
+ (isSmeechTask(f)?'<div class="taskHint">史密奇任务　'+cur.on.length+' / 9'+(f.tab?'　·　'+(cur.on.length>9?'多开 '+(cur.on.length-9)+' 种':'看游戏内提示'):'')+'</div>':'')+
  (e&&!originalE?emAt(b,f):'')+
  '<div class="moveNote"><div class="between"><b>'+(isMain?'成型对位':'这步怎么走')+'</b><button data-detail="flow">'+icon('lock')+'解锁</button></div><p>'+mainNote+'</p>'+
  (isMain?'<details class="moveMore"><summary>上一步怎么换</summary><div class="delta">'+delta+'</div><p>'+f.msg+'</p></details>':(at&&delta?'<div class="delta">'+delta+'</div>':''))+'</div>'+
- '<div class="stepNav"><button data-frame="'+(at-1)+'" '+(at===0?'disabled':'')+'>'+icon('back')+'上一步</button><button data-frame="'+(at+1)+'" '+(at===p.steps.length-1?'disabled':'')+'>下一步'+icon('right')+'</button></div></div></div>'+
+ '<div class="stepNav"><button data-frame="'+back+'" '+(at===0?'disabled':'')+'>'+icon('back')+'上一步</button><button data-frame="'+forward+'" '+(at===p.steps.length-1?'disabled':'')+'>下一步'+icon('right')+'</button></div></div></div>'+
  summaryTraits(b,f)+'<details class="simple"><summary>本阶段棋子与费用</summary>'+units(now)+'</details>'+
  (b.id===9?'<a class="moreLink" href="./collab.html">按本局合奏查过渡</a>':'')
 }

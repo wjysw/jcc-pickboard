@@ -16,7 +16,7 @@ console.log('Site validated',data.version,data.samples,data.rows.length,list.len
 
 // Validate the links between lineups, the local icon set, artifacts, and augment rounds before publishing.
 const guide=new Function('matchMedia','document','localStorage',read('guide.js')+'\n'+read('relics.js')+
- '\nreturn {roster,all,ids,artifacts,augmentHelp,allBuilds,standouts,plansE,activateE,activeRoster,by,buildsFor}')
+ '\nreturn {roster,all,ids,artifacts,augmentHelp,allBuilds,standouts,plansE,activateE,activeRoster,by,buildsFor,traitsAt,adjacentStep,isSmeechTask}')
 const g=guide(()=>({matches:false}),{addEventListener(){}},{getItem(){return null}})
 const recommended=new Set(g.roster.flatMap(b=>g.all[b.id].picks.flatMap(p=>p.names)))
 for(const name of recommended){
@@ -39,9 +39,33 @@ function checkBuilds(b){
   assert(old.filter(x=>x.endsWith('纹章')).every(x=>r.combo.includes(x)),b.name)
  }
 }
+function checkJazz(){
+ const b=g.by(0),steps=g.all[b.id].steps
+ const at=label=>steps.findIndex(s=>s.label===label)
+ const tiers=f=>Object.fromEntries(g.traitsAt(b,f).on.map(x=>[x.key,x.tier]))
+ const tasks=steps.filter(g.isSmeechTask)
+ assert.equal(tasks.length,2)
+ for(const f of steps){
+  const members=Object.values(f.board)
+  assert.equal(new Set(members).size,parseInt(f.label))
+  assert(members.every(n=>g.ids[n]))
+  if(f.em)assert(members.includes(f.em.holder))
+  if(!g.isSmeechTask(f))continue
+  assert(!members.includes('史密奇'))
+  const counts=tiers(f),next=steps[g.adjacentStep(steps,at(f.label),1)]
+  assert.equal(Object.keys(counts).length,f.label==='9解锁'?9:10)
+  assert(counts.心之钢&&Object.values(next.board).includes('史密奇'))
+  assert(tiers(next).爵士乐>=3)
+  assert.equal(g.adjacentStep(steps,at(next.label),-1),at(f.label))
+ }
+ assert(tiers(steps[at('9双舞')]).舞者>=2)
+ assert(tiers(steps[at('10')]).舞者>=2)
+}
+checkJazz()
 g.roster.forEach(checkBuilds)
 for(const plan of g.plansE){
  g.activateE(plan.id,plan.key)
+ if(plan.id===0)checkJazz()
  checkBuilds(g.activeRoster(g.by(plan.id)))
  g.activateE(plan.id,'')
 }
